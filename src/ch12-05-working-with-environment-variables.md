@@ -1,17 +1,17 @@
 <span id="working-with-environment-variables"></span>
-## کار با environment variableها
+## کار با متغیرهای محیطی
 
-binary `minigrep` را با افزودن feature اضافی بهبود می‌دهیم: option برای case-insensitive searching که کاربر می‌تواند از طریق environment variable روشن کند. می‌توانستیم این feature را command line option بسازیم و require کنیم userها آن را هر بار که می‌خواهند apply شود وارد کنند، اما با ساختن آن به‌عنوان environment variable، به userهای خود امکان می‌دهیم environment variable را یک بار set کنند و تمام جستجوهایشان در آن terminal session case insensitive باشد.
+binary `minigrep` رو با اضافه کردن یه قابلیت دیگه بهتر می‌کنیم: گزینه‌ای برای جستجوی بدون حساسیت به حروف کوچیک و بزرگ که کاربر می‌تونه با یه متغیر محیطی روشنش کنه. می‌تونستیم این قابلیت رو یه گزینهٔ خط فرمان کنیم و از کاربرها بخوایم هر بار که می‌خوان اعمال بشه واردش کنن، ولی وقتی به‌جاش یه متغیر محیطی باشه، کاربرهامون می‌تونن یه بار متغیر محیطی رو تنظیم کنن و همهٔ جستجوهاشون توی اون جلسهٔ ترمینال به کوچیک و بزرگ بودن حروف حساس نباشه.
 
 <!-- Old headings. Do not remove or links may break. -->
 <a id="writing-a-failing-test-for-the-case-insensitive-search-function"></a>
 
 <span id="writing-a-failing-test-for-case-insensitive-search"></span>
-### نوشتن تست failing برای function جستجوی case-insensitive
+### نوشتن یه تست که شکست می‌خوره برای جستجوی بدون حساسیت به حروف
 
-ابتدا function جدید `search_case_insensitive` را به library `minigrep` اضافه می‌کنیم که وقتی environment variable مقداری دارد فراخوانی می‌شود. ما continue به دنبال کردن TDD process می‌کنیم، بنابراین اولین گام again نوشتن تست failing است. تست جدیدی برای function جدید `search_case_insensitive` اضافه می‌کنیم و تست قدیمی خود را از `one_result` به `case_sensitive` rename می‌کنیم تا difference بین دو تست clarify شود، همان‌طور که در list 12-20 نشان داده شده.
+اول یه تابع جدید به اسم `search_case_insensitive` به کتابخونهٔ `minigrep` اضافه می‌کنیم که وقتی متغیر محیطی مقداری داشته باشه فراخوانی می‌شه. همچنان فرایند TDD رو دنبال می‌کنیم، پس قدم اول باز هم نوشتن یه تسته که شکست می‌خوره. یه تست جدید برای تابع جدید `search_case_insensitive` اضافه می‌کنیم و اسم تست قدیمیمون رو از `one_result` به `case_sensitive` عوض می‌کنیم تا فرق دو تا تست روشن بشه، همون‌طور که توی لیست 12-20 می‌بینید.
 
-<Listing number="12-20" file-name="src/lib.rs" caption="افزودن تست failing جدید برای function case-insensitive که در حال اضافه کردن آن هستیم">
+<Listing number="12-20" file-name="src/lib.rs" caption="اضافه کردن یه تست جدید که شکست می‌خوره برای تابع بدون حساسیت به حروفی که داریم اضافه می‌کنیم">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-20/src/lib.rs:here}}
@@ -19,16 +19,16 @@ binary `minigrep` را با افزودن feature اضافی بهبود می‌د
 
 </Listing>
 
-توجه کنید ما also محتوای تست قدیمی را ویرایش کرده‌ایم. خط جدیدی با متن `"Duct tape."` با capital _D_ اضافه کرده‌ایم که نباید با query `"duct"` match شود وقتی در case-sensitive manner جستجو می‌کنیم. تغییر تست قدیمی به این شکل به تضمین اینکه accidentally functionality جستجوی case-sensitive که already implement کرده‌ایم را break نمی‌کنیم کمک می‌کند. این تست حالا باید pass شود و باید continue به pass کردن کند وقتی روی جستجوی case-insensitive کار می‌کنیم.
+دقت کنید که محتوای تست قدیمی رو هم ویرایش کردیم. یه خط جدید با متن `"Duct tape."` و با _D_ بزرگ اضافه کردیم که وقتی حساس به حروف جستجو می‌کنیم نباید با query `"duct"` جور دربیاد. تغییر دادن تست قدیمی به این شکل کمک می‌کنه مطمئن بشیم قابلیت جستجوی حساس به حروفی رو که قبلاً پیاده‌سازی کردیم اتفاقی خراب نمی‌کنیم. این تست الان باید پاس بشه و در حالی که روی جستجوی بدون حساسیت به حروف کار می‌کنیم هم باید پاس بمونه.
 
-تست جدید برای جستجوی case-_insensitive_ از `"rUsT"` به‌عنوان query خود استفاده می‌کند. در function `search_case_insensitive` که در حال اضافه کردن آن هستیم، query `"rUsT"` باید خط حاوی `"Rust:"` با capital _R_ را match کند و خط `"Trust me."` را هم match کند حتی اگر هر دو casing متفاوتی از query داشته باشند. این تست failing ما است و fail می‌کند to compile زیرا هنوز function `search_case_insensitive` را تعریف نکرده‌ایم. Feel free به اضافه کردن skeleton implementation که همیشه empty vector برمی‌گرداند، شبیه آنچه برای function `search` در list 12-16 انجام دادیم، برای دیدن compile و fail شدن تست.
+تست جدید برای جستجوی _بدون حساسیت_ به حروف، از `"rUsT"` به‌عنوان query استفاده می‌کنه. توی تابع `search_case_insensitive` که می‌خوایم اضافه کنیم، query `"rUsT"` باید هم با خطی که `"Rust:"` با _R_ بزرگ رو داره جور دربیاد و هم با خط `"Trust me."`، با اینکه کوچیک و بزرگی حروف هر دو با query فرق داره. این تست شکست‌خوردهٔ ماست و کامپایل نمی‌شه، چون هنوز تابع `search_case_insensitive` رو تعریف نکردیم. اگه دوست دارید، می‌تونید یه پیاده‌سازی اسکلتی اضافه کنید که همیشه یه vector خالی برمی‌گردونه، شبیه کاری که توی لیست 12-16 برای تابع `search` کردیم، تا ببینید تست کامپایل می‌شه و شکست می‌خوره.
 
 <span id="implementing-the-search_case_insensitive-function"></span>
-### Implement کردن function `search_case_insensitive`
+### پیاده‌سازی تابع `search_case_insensitive`
 
-function `search_case_insensitive`، نشان داده‌شده در list 12-21، almost همان function `search` خواهد بود. تنها difference این است که `query` و هر `line` را lowercase می‌کنیم تا هر چه case input argumentها باشد، هنگام بررسی اینکه آیا خط حاوی query است همان case باشند.
+تابع `search_case_insensitive` که توی لیست 12-21 می‌بینید تقریباً همون تابع `search` هست. تنها فرقش اینه که `query` و هر `line` رو به حروف کوچیک تبدیل می‌کنیم تا حروف آرگومان‌های ورودی هر جوری که باشن، موقع بررسی اینکه خط query رو داره یا نه یکسان باشن.
 
-<Listing number="12-21" file-name="src/lib.rs" caption="تعریف function `search_case_insensitive` برای lowercase کردن query و خط before مقایسهٔ آن‌ها">
+<Listing number="12-21" file-name="src/lib.rs" caption="تعریف تابع `search_case_insensitive` که قبل از مقایسه، query و خط رو به حروف کوچیک تبدیل می‌کنه">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-21/src/lib.rs:here}}
@@ -36,19 +36,19 @@ function `search_case_insensitive`، نشان داده‌شده در list 12-21�
 
 </Listing>
 
-ابتدا string `query` را lowercase می‌کنیم و آن را در متغیر جدیدی با همان نام، shadowing کردن original `query`، ذخیره می‌کنیم. فراخوانی `to_lowercase` روی query necessary است تا بدون توجه به اینکه query user `"rust"`، `"RUST"`، `"Rust"` یا `"rUsT"` باشد، query را به‌عنوان `"rust"` treat کنیم و insensitive به case باشیم. در حالی که `to_lowercase` basic Unicode را handle می‌کند، ۱۰۰ درصد accurate نخواهد بود. اگر در حال نوشتن real application بودیم، می‌خواستیم کمی کار بیشتر here انجام دهیم، اما این بخش دربارهٔ environment variableهاست نه Unicode، بنابراین here آن را به همین جا می‌گذاریم.
+اول رشتهٔ `query` رو به حروف کوچیک تبدیل می‌کنیم و توی یه متغیر جدید با همون اسم ذخیره‌ش می‌کنیم که `query` اصلی رو shadow می‌کنه. فراخوانی `to_lowercase` روی query لازمه تا فرقی نکنه query کاربر `"rust"` باشه یا `"RUST"` یا `"Rust"` یا `"rUsT"`؛ باهاش طوری رفتار می‌کنیم که انگار `"rust"` بوده و به کوچیک و بزرگی حروف حساس نیستیم. `to_lowercase` از پس Unicode پایه برمیاد، ولی ۱۰۰ درصد دقیق نیست. اگه داشتیم یه برنامهٔ واقعی می‌نوشتیم، اینجا یه کم بیشتر کار می‌کردیم، ولی این بخش دربارهٔ متغیرهای محیطیه نه Unicode، پس همین‌جا ولش می‌کنیم.
 
-توجه کنید `query` اکنون `String` است rather than string slice زیرا فراخوانی `to_lowercase` دادهٔ جدید ایجاد می‌کند rather than referencing دادهٔ موجود. فرض کنید query `"rUsT"` است، به‌عنوان مثال: آن string slice حاوی lowercase `u` یا `t` برای استفادهٔ ما نیست، بنابراین باید `String` جدیدی حاوی `"rust"` allocate کنیم. وقتی `query` را به‌عنوان آرگومان به method `contains` پاس می‌دهیم now، باید ampersand اضافه کنیم زیرا signature method `contains` تعریف شده تا string slice بگیرد.
+دقت کنید که `query` حالا یه `String` هست نه یه string slice، چون فراخوانی `to_lowercase` به‌جای reference دادن به دادهٔ موجود، دادهٔ جدید می‌سازه. مثلاً فرض کنید query `"rUsT"` باشه: اون string slice حروف کوچیک `u` یا `t` رو نداره که ازشون استفاده کنیم، پس باید یه `String` جدید که `"rust"` رو داره تخصیص بدیم. حالا وقتی `query` رو به‌عنوان آرگومان به متد `contains` می‌دیم، باید یه ampersand اضافه کنیم، چون امضای `contains` طوری تعریف شده که یه string slice بگیره.
 
-next، فراخوانی `to_lowercase` را روی هر `line` اضافه می‌کنیم تا تمام characterها را lowercase کنیم. حال که `line` و `query` را به lowercase تبدیل کرده‌ایم، matchها را بدون توجه به case query پیدا می‌کنیم.
+بعد یه فراخوانی `to_lowercase` روی هر `line` اضافه می‌کنیم تا همهٔ کاراکترها رو کوچیک کنیم. حالا که `line` و `query` رو به حروف کوچیک تبدیل کردیم، حروف query هر جوری که باشن موردهای جور رو پیدا می‌کنیم.
 
-بیایید ببینیم آیا این implementation تست‌ها را pass می‌کند:
+بیاید ببینیم این پیاده‌سازی تست‌ها رو پاس می‌کنه یا نه:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-21/output.txt}}
 ```
 
-عالی! آن‌ها pass شدند. حال بیایید function جدید `search_case_insensitive` را از function `run` فراخوانی کنیم. اول، option configuration را به struct `Config` اضافه می‌کنیم تا بین جستجوی case-sensitive و case-insensitive switch کنیم. افزودن این field باعث compiler error می‌شود زیرا هنوز این field را anywhere initialize نمی‌کنیم:
+عالیه! پاس شدن. حالا بیاید تابع جدید `search_case_insensitive` رو از تابع `run` فراخوانی کنیم. اول یه گزینهٔ پیکربندی به struct `Config` اضافه می‌کنیم تا بین جستجوی حساس و غیرحساس به حروف جابه‌جا بشیم. اضافه کردن این field باعث خطاهای کامپایلر می‌شه، چون هنوز هیچ‌جا مقدار اولیه بهش ندادیم:
 
 <span class="filename">Filename: src/main.rs</span>
 
@@ -56,9 +56,9 @@ next، فراخوانی `to_lowercase` را روی هر `line` اضافه می�
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:here}}
 ```
 
-ما field `ignore_case` را که Boolean نگه می‌دارد اضافه کردیم. next، function `run` باید value field `ignore_case` را بررسی کند و از آن برای تصمیم‌گیری دربارهٔ اینکه `search` یا `search_case_insensitive` را فراخوانی کند استفاده کند، همان‌طور که در list 12-22 نشان داده شده. این هنوز کامپایل نمی‌شود.
+field `ignore_case` رو اضافه کردیم که یه Boolean نگه می‌داره. بعد لازمه تابع `run` مقدار field `ignore_case` رو بررسی کنه و باهاش تصمیم بگیره تابع `search` رو فراخوانی کنه یا تابع `search_case_insensitive` رو، همون‌طور که توی لیست 12-22 می‌بینید. این هنوز کامپایل نمی‌شه.
 
-<Listing number="12-22" file-name="src/main.rs" caption="فراخوانی یا `search` یا `search_case_insensitive` بر اساس value در `config.ignore_case`">
+<Listing number="12-22" file-name="src/main.rs" caption="فراخوانی `search` یا `search_case_insensitive` بر اساس مقدار `config.ignore_case`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-22/src/main.rs:there}}
@@ -66,9 +66,9 @@ next، فراخوانی `to_lowercase` را روی هر `line` اضافه می�
 
 </Listing>
 
-در نهایت، باید environment variable را بررسی کنیم. functionهای کار با environment variableها در ماژول `env` کتابخانهٔ استاندارد هستند که already در بالای _src/main.rs_ in scope است. ما از function `var` از ماژول `env` برای بررسی اینکه آیا مقداری برای environment variable به نام `IGNORE_CASE` set شده استفاده می‌کنیم، همان‌طور که در list 12-23 نشان داده شده.
+در آخر باید متغیر محیطی رو بررسی کنیم. تابع‌های کار با متغیرهای محیطی توی ماژول `env` کتابخونهٔ استاندارد هستن که از قبل بالای _src/main.rs_ توی scope هست. با تابع `var` از ماژول `env` بررسی می‌کنیم که مقداری برای یه متغیر محیطی به اسم `IGNORE_CASE` تنظیم شده یا نه، همون‌طور که توی لیست 12-23 می‌بینید.
 
-<Listing number="12-23" file-name="src/main.rs" caption="بررسی هر مقداری در environment variable به نام `IGNORE_CASE`">
+<Listing number="12-23" file-name="src/main.rs" caption="بررسی وجود هر مقداری توی یه متغیر محیطی به اسم `IGNORE_CASE`">
 
 ```rust,ignore,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-23/src/main.rs:here}}
@@ -76,37 +76,37 @@ next، فراخوانی `to_lowercase` را روی هر `line` اضافه می�
 
 </Listing>
 
-در اینجا، متغیر جدید `ignore_case` ایجاد می‌کنیم. برای set کردن value آن، function `env::var` را فراخوانی می‌کنیم و نام environment variable `IGNORE_CASE` را به آن پاس می‌دهیم. function `env::var` `Result` برمی‌گرداند که در success case variant `Ok` حاوی value environment variable خواهد بود اگر environment variable به هر valueای set شده باشد. در error case variant `Err` را برمی‌گرداند اگر environment variable set نشده باشد.
+اینجا یه متغیر جدید به اسم `ignore_case` می‌سازیم. برای تنظیم مقدارش، تابع `env::var` رو فراخوانی می‌کنیم و اسم متغیر محیطی `IGNORE_CASE` رو بهش می‌دیم. تابع `env::var` یه `Result` برمی‌گردونه که اگه متغیر محیطی هر مقداری داشته باشه، variant موفق `Ok` می‌شه که مقدار متغیر محیطی رو داره. اگه متغیر محیطی تنظیم نشده باشه، variant `Err` رو برمی‌گردونه.
 
-ما از method `is_ok` روی `Result` برای بررسی اینکه آیا environment variable set شده استفاده می‌کنیم که به این معنی است برنامه باید جستجوی case-insensitive انجام دهد. اگر environment variable `IGNORE_CASE` به چیزی set نشده باشد، `is_ok` `false` برمی‌گرداند و برنامه جستجوی case-sensitive انجام می‌دهد. ما به _value_ environment variable اهمیت نمی‌دهیم، فقط به اینکه set یا unset است، بنابراین `is_ok` را به جای `unwrap`، `expect` یا هر method دیگری که روی `Result` دیده‌ایم بررسی می‌کنیم.
+از متد `is_ok` روی `Result` استفاده می‌کنیم تا بررسی کنیم متغیر محیطی تنظیم شده یا نه؛ اگه شده باشه یعنی برنامه باید جستجوی بدون حساسیت به حروف انجام بده. اگه متغیر محیطی `IGNORE_CASE` به چیزی تنظیم نشده باشه، `is_ok` مقدار `false` برمی‌گردونه و برنامه جستجوی حساس به حروف انجام می‌ده. _مقدار_ متغیر محیطی برامون مهم نیست، فقط مهمه که تنظیم شده یا نه، پس به‌جای استفاده از `unwrap`، `expect` یا هر متد دیگه‌ای که روی `Result` دیدیم، `is_ok` رو بررسی می‌کنیم.
 
-value در متغیر `ignore_case` را به نمونهٔ `Config` پاس می‌دهیم تا function `run` بتواند آن value را بخواند و تصمیم بگیرد `search_case_insensitive` یا `search` را فراخوانی کند، همان‌طور که در list 12-22 implement کردیم.
+مقدار متغیر `ignore_case` رو به نمونهٔ `Config` می‌دیم تا تابع `run` بتونه اون مقدار رو بخونه و تصمیم بگیره `search_case_insensitive` رو فراخوانی کنه یا `search` رو، همون‌طور که توی لیست 12-22 پیاده‌سازی کردیم.
 
-بیایید امتحان کنیم! اول، برنامهٔ خود را بدون set کردن environment variable و با query `to` اجرا می‌کنیم که باید هر خطی که حاوی واژهٔ _to_ در all lowercase است را match کند:
+بیاید امتحانش کنیم! اول برنامه‌مون رو بدون تنظیم متغیر محیطی و با query `to` اجرا می‌کنیم که باید با هر خطی که کلمهٔ _to_ رو تماماً با حروف کوچیک داره جور دربیاد:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-23/output.txt}}
 ```
 
-Looks like that still works! حال بیایید برنامه را با `IGNORE_CASE` set شده به `1` اما با همان query `to` اجرا کنیم:
+انگار هنوز کار می‌کنه! حالا بیاید برنامه رو با `IGNORE_CASE` تنظیم‌شده روی `1` ولی با همون query `to` اجرا کنیم:
 
 ```console
 $ IGNORE_CASE=1 cargo run -- to poem.txt
 ```
 
-اگر از PowerShell استفاده می‌کنید، باید environment variable را set کنید و برنامه را به‌عنوان commandهای جداگانه اجرا کنید:
+اگه از PowerShell استفاده می‌کنید، باید تنظیم متغیر محیطی و اجرای برنامه رو توی دو تا دستور جدا انجام بدید:
 
 ```console
 PS> $Env:IGNORE_CASE=1; cargo run -- to poem.txt
 ```
 
-این باعث می‌شود `IGNORE_CASE` برای remainder session shell شما persist شود. می‌تواند با cmdlet `Remove-Item` unset شود:
+این کار باعث می‌شه `IGNORE_CASE` تا آخر جلسهٔ شلتون باقی بمونه. می‌تونید با cmdlet `Remove-Item` پاکش کنید:
 
 ```console
 PS> Remove-Item Env:IGNORE_CASE
 ```
 
-باید خطوطی که حاوی _to_ هستند و ممکن است uppercase letter داشته باشند را بگیریم:
+باید خط‌هایی رو بگیریم که _to_ دارن و ممکنه حروف بزرگ داشته باشن:
 
 <!-- manual-regeneration
 cd listings/ch12-an-io-project/listing-12-23
@@ -121,8 +121,8 @@ To tell your name the livelong day
 To an admiring bog!
 ```
 
-Excellent، خطوط حاوی _To_ را also گرفتیم! برنامهٔ `minigrep` ما حالا می‌تواند case-insensitive searching را controlled by environment variable انجام دهد. حال می‌دانید چگونه optionهایی را که با استفاده از هم command line argumentها و هم environment variableها set می‌شوند مدیریت کنید.
+عالیه، خط‌هایی رو هم که _To_ دارن گرفتیم! برنامهٔ `minigrep` ما حالا می‌تونه جستجوی بدون حساسیت به حروف رو با کنترل یه متغیر محیطی انجام بده. حالا بلدید چطور گزینه‌هایی رو که با آرگومان‌های خط فرمان یا متغیرهای محیطی تنظیم می‌شن مدیریت کنید.
 
-برخی برنامه‌ها allow می‌کنند argumentها _و_ environment variableها برای همان configuration. در آن caseها، برنامه‌ها decide می‌کنند که یکی یا دیگری precedence دارد. برای another exercise on your own، try کنید controlling case sensitivity را through either command line argument یا environment variable. decide کنید آیا command line argument یا environment variable باید precedence داشته باشد اگر برنامه با یکی set to case sensitive و یکی set to ignore case اجرا شود.
+بعضی برنامه‌ها برای یه پیکربندی یکسان، هم آرگومان _و_ هم متغیر محیطی رو قبول می‌کنن. توی این حالت‌ها، برنامه‌ها تصمیم می‌گیرن کدومشون اولویت داره. به‌عنوان یه تمرین دیگه برای خودتون، سعی کنید حساسیت به حروف رو یا با یه آرگومان خط فرمان یا با یه متغیر محیطی کنترل کنید. تصمیم بگیرید که اگه برنامه در حالی اجرا بشه که یکیشون روی حساس به حروف و اون یکی روی نادیده گرفتن حروف تنظیم شده، آرگومان خط فرمان اولویت داشته باشه یا متغیر محیطی.
 
-ماژول `std::env` حاوی بسیاری featureهای مفید بیشتر برای کار با environment variableها است: برای دیدن آنچه available است مستندات آن را بررسی کنید.
+ماژول `std::env` خیلی قابلیت‌های به‌دردبخور دیگه هم برای کار با متغیرهای محیطی داره: مستنداتش رو نگاه کنید تا ببینید چی در دسترسه.

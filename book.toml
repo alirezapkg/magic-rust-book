@@ -3,12 +3,14 @@
 
 [book]
 title = "The Rust Programming Language"
+language = "fa"
 authors = ["Steve Klabnik", "Carol Nichols", "Chris Krycho", "Contributions from the Rust Community"]
 
 [output.html]
 additional-css = ["ferris.css", "theme/2018-edition.css", "theme/semantic-notes.css", "theme/listing.css", "theme/rtl.css"]
 additional-js = ["ferris.js", "theme/rtl.js"]
-git-repository-url = "https://github.com/rust-lang/book"
+git-repository-url = "https://github.com/alirezapkg/magic-rust-book"
+site-url = "/magic-rust-book/"
 
 [output.html.search]
 use-boolean-and = true

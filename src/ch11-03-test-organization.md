@@ -1,21 +1,21 @@
 <span id="test-organization"></span>
 ## سازمان‌دهی تست‌ها
 
-همان‌طور که در ابتدای فصل ذکر شد، تست کردن discipline پیچیده‌ای است و افراد مختلف terminology و organization متفاوتی استفاده می‌کنند. جامعهٔ راست تست‌ها را به‌عنوان دو category اصلی می‌بیند: unit testها و integration testها. _unit testها_ کوچک‌تر و focusedتر هستند، یک ماژول را در یک زمان به‌طور isolated تست می‌کنند و می‌توانند private interfaceها را تست کنند. _integration testها_ کاملاً external به library شما هستند و کد شما را به همان شکلی که هر کد external دیگری استفاده می‌کند استفاده می‌کنند، تنها از public interface استفاده می‌کنند و potentially چند ماژول را در هر تست exercise می‌کنند.
+همون‌طور که اول فصل گفتیم، تست کردن رشتهٔ پیچیده‌ایه و آدم‌های مختلف از اصطلاح‌ها و سازمان‌دهی‌های متفاوتی استفاده می‌کنن. جامعهٔ راست تست‌ها رو توی دو دستهٔ اصلی می‌بینه: unit testها و integration testها. _unit testها_ کوچیک‌تر و متمرکزترن، هر بار یه ماژول رو جداگونه تست می‌کنن و می‌تونن رابط‌های خصوصی رو هم تست کنن. _integration testها_ کاملاً بیرون از کتابخونه‌تونن و مثل هر کد خارجی دیگه‌ای از کدتون استفاده می‌کنن؛ یعنی فقط از رابط عمومی استفاده می‌کنن و شاید توی هر تست چندتا ماژول رو امتحان کنن.
 
-نوشتن هر دو نوع تست برای تضمین اینکه pieceهای library شما همان‌طور که expect می‌کنید، separately و together، کار می‌کنند مهم است.
+نوشتن هر دو جور تست مهمه تا مطمئن بشید تیکه‌های کتابخونه‌تون، هم جدا و هم کنار هم، همون کاری رو می‌کنن که انتظار دارید.
 
 <span id="unit-tests"></span>
 ### Unit Testها
 
-purpose unit testها تست کردن هر unit کد به‌طور isolated از بقیهٔ کد برای pinpoint کردن سریع اینکه کد کجا کار می‌کند و کجا کار نمی‌کند است. unit testها را در پوشهٔ _src_ در هر فایل با کدی که تست می‌کنند قرار می‌دهید. convention ایجاد ماژولی به نام `tests` در هر فایل برای contain کردن توابع تست و annotate کردن ماژول با `cfg(test)` است.
+هدف unit testها اینه که هر واحد از کد رو جدا از بقیهٔ کد تست کنن تا زود مشخص بشه کد کجا درست کار می‌کنه و کجا نه. unit testها رو توی پوشهٔ _src_ و توی همون فایلی می‌ذارید که کدی که تست می‌کنن اونجاست. قرارداد اینه که توی هر فایل یه ماژول به اسم `tests` برای تابع‌های تست بسازید و اون ماژول رو با `cfg(test)` علامت بزنید.
 
 <span id="the-tests-module-and-cfgtest"></span>
 #### ماژول `tests` و `#[cfg(test)]`
 
-annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوید کد تست را تنها وقتی `cargo test` را اجرا می‌کنید کامپایل و اجرا کند، نه وقتی `cargo build` را اجرا می‌کنید. این compile time را هنگامی که تنها می‌خواهید library را build کنید ذخیره می‌کند و فضای artifact کامپایل‌شدهٔ حاصل را ذخیره می‌کند زیرا تست‌ها included نیستند. خواهید دید که چون integration testها در پوشهٔ متفاوتی قرار دارند، نیازی به annotation `#[cfg(test)]` ندارند. با این حال، چون unit testها در همان فایل‌های کد قرار دارند، از `#[cfg(test)]` برای مشخص کردن اینکه آن‌ها نباید در نتیجهٔ کامپایل‌شده included شوند استفاده می‌کنید.
+annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گه کد تست رو فقط وقتی `cargo test` رو اجرا می‌کنید کامپایل و اجرا کنه، نه وقتی `cargo build` رو اجرا می‌کنید. این کار وقتی فقط می‌خواید کتابخونه رو build کنید توی زمان کامپایل صرفه‌جویی می‌کنه و چون تست‌ها داخل خروجی کامپایل‌شده نیستن، حجم اون رو هم کمتر می‌کنه. می‌بینید که integration testها چون توی یه پوشهٔ دیگه هستن، نیازی به `#[cfg(test)]` ندارن. ولی چون unit testها توی همون فایل‌های کد هستن، با `#[cfg(test)]` مشخص می‌کنید که نباید توی نتیجهٔ کامپایل‌شده باشن.
 
-یادآوری کنید وقتی پروژهٔ `adder` جدید را در اولین بخش این فصل generate کردیم، Cargo این کد را برای ما generate کرد:
+یادتون بیاد وقتی توی بخش اول این فصل پروژهٔ جدید `adder` رو ساختیم، Cargo این کد رو برامون تولید کرد:
 
 <span class="filename">Filename: src/lib.rs</span>
 
@@ -23,18 +23,18 @@ annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوی�
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-01/src/lib.rs}}
 ```
 
-روی ماژول `tests` generate‌شده به‌طور خودکار، attribute `cfg` برای _configuration_ مخفف است و به راست می‌گوید item زیر تنها با گزینهٔ configuration خاصی included شود. در این مورد، گزینهٔ configuration `test` است که راست برای کامپایل و اجرای تست‌ها فراهم می‌کند. با استفاده از attribute `cfg`، Cargo کد تست ما را تنها اگر actively تست‌ها را با `cargo test` اجرا کنیم کامپایل می‌کند. این شامل هر helper functionی که ممکن است داخل این ماژول باشد، علاوه بر توابع annotate‌شده با `#[test]`، می‌شود.
+روی ماژول `tests` که خودکار تولید شده، attribute `cfg` مخفف _configuration_ هست و به راست می‌گه آیتم بعدی فقط وقتی باید وارد بشه که یه گزینهٔ پیکربندی مشخص فعال باشه. اینجا گزینهٔ پیکربندی `test` هست که راست برای کامپایل و اجرای تست‌ها فراهمش می‌کنه. با استفاده از attribute `cfg`، Cargo کد تستمون رو فقط وقتی کامپایل می‌کنه که واقعاً تست‌ها رو با `cargo test` اجرا کنیم. این شامل تابع‌های کمکی‌ای که ممکنه داخل این ماژول باشن هم می‌شه، علاوه بر تابع‌هایی که با `#[test]` علامت خوردن.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="testing-private-functions"></a>
 
 <span id="private-function-tests"></span>
-#### تست‌های تابع private
+#### تست تابع‌های خصوصی
 
-در جامعهٔ تست debate وجود دارد که آیا توابع private باید directly تست شوند یا نه و دیگر زبان‌ها تست کردن توابع private را دشوار یا impossible می‌سازند. صرف‌نظر از اینکه کدام ideology تست را adhere می‌کنید، ruleهای privacy راست به شما امکان می‌دهند توابع private را تست کنید. کد list 11-12 با تابع private `internal_adder` را در نظر بگیرید.
+توی جامعهٔ تست این بحث هست که آیا تابع‌های خصوصی رو باید مستقیم تست کرد یا نه، و بعضی زبان‌ها تست تابع‌های خصوصی رو سخت یا غیرممکن می‌کنن. فرقی نداره به کدوم دیدگاه تست پایبند باشید، قاعده‌های حریم خصوصی راست بهتون اجازه می‌دن تابع‌های خصوصی رو تست کنید. کد لیست 11-12 رو با تابع خصوصی `internal_adder` در نظر بگیرید.
 
-<Listing number="11-12" file-name="src/lib.rs" caption="تست کردن تابع private">
+<Listing number="11-12" file-name="src/lib.rs" caption="تست یه تابع خصوصی">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-12/src/lib.rs}}
@@ -42,19 +42,19 @@ annotation `#[cfg(test)]` روی ماژول `tests` به راست می‌گوی�
 
 </Listing>
 
-توجه کنید تابع `internal_adder` به‌عنوان `pub` mark نشده است. تست‌ها فقط کد راست هستند و ماژول `tests` فقط ماژول دیگری است. همان‌طور که در [«Paths for Referring to an Item in the Module Tree»][paths]<!-- ignore --> بحث کردیم، آیتم‌های در child moduleها می‌توانند از آیتم‌های در ancestor moduleهای خود استفاده کنند. در این تست، تمام آیتم‌های متعلق به parent ماژول `tests` را با `use super::*` به scope می‌آوریم و سپس تست می‌تواند `internal_adder` را فراخوانی کند. اگر فکر نمی‌کنید توابع private باید تست شوند، چیزی در راست نیست که شما را وادار به انجام آن کند.
+دقت کنید که تابع `internal_adder` با `pub` علامت‌گذاری نشده. تست‌ها فقط کد راست هستن و ماژول `tests` هم فقط یه ماژول دیگه‌ست. همون‌طور که توی [«pathها برای اشاره به یه آیتم توی درخت ماژول»][paths]<!-- ignore --> گفتیم، آیتم‌های ماژول‌های فرزند می‌تونن از آیتم‌های ماژول‌های اجدادشون استفاده کنن. توی این تست، همهٔ آیتم‌های والد ماژول `tests` رو با `use super::*` به scope میاریم و بعد تست می‌تونه `internal_adder` رو فراخوانی کنه. اگه فکر می‌کنید تابع‌های خصوصی نباید تست بشن، هیچ چیزی توی راست مجبورتون نمی‌کنه این کار رو بکنید.
 
 <span id="integration-tests"></span>
 ### Integration Testها
 
-در راست، integration testها کاملاً external به library شما هستند. آن‌ها library شما را به همان شکلی که هر کد دیگری استفاده می‌کند استفاده می‌کنند، که به این معنی است که تنها می‌توانند توابعی را که بخشی از public API library شما هستند فراخوانی کنند. purpose آن‌ها تست کردن این است که آیا بسیاری از بخش‌های library شما به‌طور correct با هم کار می‌کنند. Unitهای کد که به‌طور جداگانه correct کار می‌کنند ممکن است هنگام integrate مشکل داشته باشند، بنابراین test coverage کد integrate‌شده نیز مهم است. برای ایجاد integration testها، اول به پوشهٔ _tests_ نیاز دارید.
+توی راست، integration testها کاملاً بیرون از کتابخونه‌تونن. مثل هر کد دیگه‌ای از کتابخونه‌تون استفاده می‌کنن، یعنی فقط می‌تونن تابع‌هایی رو فراخوانی کنن که بخشی از API عمومی کتابخونه‌تونن. هدفشون اینه که تست کنن بخش‌های مختلف کتابخونه‌تون کنار هم درست کار می‌کنن یا نه. واحدهایی از کد که به‌تنهایی درست کار می‌کنن ممکنه وقتی کنار هم قرار می‌گیرن مشکل داشته باشن، پس پوشش تست برای کد یکپارچه‌شده هم مهمه. برای ساختن integration testها، اول به یه پوشهٔ _tests_ نیاز دارید.
 
 <span id="the-tests-directory"></span>
 #### پوشهٔ _tests_
 
-پوشهٔ _tests_ را در top level پوشهٔ پروژهٔ خود، next to _src_ ایجاد می‌کنیم. Cargo می‌داند integration test fileها را در این پوشه جستجو کند. سپس می‌توانیم به تعداد دلخواه test file ایجاد کنیم و Cargo هر فایل را به‌عنوان individual crate کامپایل می‌کند.
+یه پوشهٔ _tests_ توی بالاترین سطح پوشهٔ پروژه‌مون، کنار _src_، می‌سازیم. Cargo می‌دونه که باید توی این پوشه دنبال فایل‌های integration test بگرده. بعدش هر چندتا فایل تست که بخوایم می‌تونیم بسازیم و Cargo هر کدوم از فایل‌ها رو به شکل یه crate جدا کامپایل می‌کنه.
 
-بیایید integration test ایجاد کنیم. با کد list 11-12 همچنان در فایل _src/lib.rs_، پوشهٔ _tests_ ایجاد کنید و فایل جدیدی به نام _tests/integration_test.rs_ ایجاد کنید. ساختار پوشهٔ شما باید به این شکل باشد:
+بیاید یه integration test بسازیم. در حالی که کد لیست 11-12 هنوز توی فایل _src/lib.rs_ هست، یه پوشهٔ _tests_ و یه فایل جدید به اسم _tests/integration_test.rs_ بسازید. ساختار پوشه‌تون باید این شکلی باشه:
 
 ```text
 adder
@@ -66,9 +66,9 @@ adder
     └── integration_test.rs
 ```
 
-کد list 11-13 را در فایل _tests/integration_test.rs_ وارد کنید.
+کد لیست 11-13 رو توی فایل _tests/integration_test.rs_ وارد کنید.
 
-<Listing number="11-13" file-name="tests/integration_test.rs" caption="integration test تابعی در crate `adder`">
+<Listing number="11-13" file-name="tests/integration_test.rs" caption="یه integration test برای یکی از تابع‌های crate `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/listing-11-13/tests/integration_test.rs}}
@@ -76,36 +76,36 @@ adder
 
 </Listing>
 
-هر فایل در پوشهٔ _tests_ crate جداگانه است، بنابراین باید library خود را به scope هر test crate بیاوریم. به همین دلیل، `use adder::add_two;` را در بالای کد اضافه می‌کنیم که در unit testها نیاز نبود.
+هر فایل توی پوشهٔ _tests_ یه crate جداست، پس باید کتابخونه‌مون رو به scope هر crate تست بیاریم. برای همین `use adder::add_two;` رو بالای کد اضافه می‌کنیم که توی unit testها لازمش نداشتیم.
 
-نیازی نیست هیچ کدی را در _tests/integration_test.rs_ با `#[cfg(test)]` annotate کنیم. Cargo پوشهٔ _tests_ را specially treat می‌کند و فایل‌ها را در این پوشه تنها وقتی `cargo test` را اجرا می‌کنیم کامپایل می‌کند. `cargo test` را حالا اجرا کنید:
+لازم نیست هیچ کدی رو توی _tests/integration_test.rs_ با `#[cfg(test)]` علامت بزنیم. Cargo با پوشهٔ _tests_ رفتار ویژه‌ای داره و فایل‌های این پوشه رو فقط وقتی `cargo test` رو اجرا می‌کنیم کامپایل می‌کنه. حالا `cargo test` رو اجرا کنید:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/listing-11-13/output.txt}}
 ```
 
-سه بخش خروجی شامل unit testها، integration test و doc testها هستند. توجه کنید اگر تستی در بخشی fail شود، بخش‌های بعدی اجرا نمی‌شوند. برای مثال، اگر unit testی fail شود، هیچ outputی برای integration و doc testها نخواهد بود، زیرا آن تست‌ها تنها وقتی تمام unit testها pass باشند اجرا می‌شوند.
+سه تا بخش خروجی شامل unit testها، integration test و doc testها هستن. دقت کنید که اگه یه تست توی یه بخش شکست بخوره، بخش‌های بعدی اجرا نمی‌شن. مثلاً اگه یه unit test شکست بخوره، هیچ خروجی‌ای برای integration testها و doc testها نیست، چون اون تست‌ها فقط وقتی اجرا می‌شن که همهٔ unit testها پاس شده باشن.
 
-بخش اول برای unit testها همانی است که دیده‌ایم: یک خط برای هر unit test (یکی به نام `internal` که در list 11-12 اضافه کردیم) و سپس خط خلاصه برای unit testها.
+بخش اول برای unit testها همونیه که تا الان دیدیم: برای هر unit test یه خط (یکی به اسم `internal` که توی لیست 11-12 اضافه کردیم) و بعدش یه خط خلاصه برای unit testها.
 
-بخش integration testها با خط `Running tests/integration_test.rs` شروع می‌شود. سپس یک خط برای هر تابع تست در آن integration test و خط خلاصهٔ نتایج integration test درست قبل از شروع بخش `Doc-tests adder` قرار دارد.
+بخش integration testها با خط `Running tests/integration_test.rs` شروع می‌شه. بعد برای هر تابع تست توی اون integration test یه خط هست و درست قبل از شروع بخش `Doc-tests adder` یه خط خلاصه برای نتیجه‌های integration test.
 
-هر integration test file بخش خود را دارد، بنابراین اگر فایل‌های بیشتری در پوشهٔ _tests_ اضافه کنیم، بخش‌های integration test بیشتری خواهند بود.
+هر فایل integration test بخش خودش رو داره، پس اگه فایل‌های بیشتری توی پوشهٔ _tests_ اضافه کنیم، بخش‌های integration test بیشتری داریم.
 
-همچنان می‌توانیم تابع تست integration خاصی را با مشخص کردن نام تابع تست به‌عنوان آرگومان به `cargo test` اجرا کنیم. برای اجرای تمام تست‌ها در یک integration test file خاص، از آرگومان `--test` `cargo test` پس از آن نام فایل استفاده کنید:
+باز هم می‌تونیم با دادن اسم تابع تست به‌عنوان آرگومان به `cargo test`، یه تابع integration test مشخص رو اجرا کنیم. برای اجرای همهٔ تست‌های یه فایل integration test مشخص، از آرگومان `--test` دستور `cargo test` و بعدش اسم فایل استفاده کنید:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/output-only-05-single-integration/output.txt}}
 ```
 
-این دستور تنها تست‌ها را در فایل _tests/integration_test.rs_ اجرا می‌کند.
+این دستور فقط تست‌های فایل _tests/integration_test.rs_ رو اجرا می‌کنه.
 
 <span id="submodules-in-integration-tests"></span>
-#### زیرماژول‌ها در integration testها
+#### زیرماژول‌ها توی Integration Testها
 
-با افزودن integration testهای بیشتر، ممکن است بخواهید فایل‌های بیشتری در پوشهٔ _tests_ برای کمک به organize کردن آن‌ها ایجاد کنید؛ برای مثال، می‌توانید توابع تست را بر اساس functionality که تست می‌کنند گروه‌بندی کنید. همان‌طور که پیش‌تر ذکر شد، هر فایل در پوشهٔ _tests_ به‌عنوان crate جداگانه کامپایل می‌شود که برای ایجاد scopeهای جداگانه برای تقلید دقیق‌تر از نحوهٔ استفادهٔ end userها از crate شما مفید است. با این حال، این به این معنی است که فایل‌های در پوشهٔ _tests_ behavior یکسانی با فایل‌های در _src_ ندارند، همان‌طور که در فصل ۷ دربارهٔ جدا کردن کد به ماژول‌ها و فایل‌ها یاد گرفتید.
+وقتی integration testهای بیشتری اضافه می‌کنید، شاید بخواید برای مرتب موندنشون فایل‌های بیشتری توی پوشهٔ _tests_ بسازید؛ مثلاً می‌تونید تابع‌های تست رو بر اساس قابلیتی که تست می‌کنن گروه‌بندی کنید. همون‌طور که قبلاً گفتیم، هر فایل توی پوشهٔ _tests_ به شکل یه crate جدای خودش کامپایل می‌شه؛ این برای ساختن scopeهای جدا که دقیق‌تر شبیه استفادهٔ کاربرهای نهایی از crateتونه به درد می‌خوره. ولی یعنی فایل‌های پوشهٔ _tests_ رفتارشون مثل فایل‌های _src_ نیست که توی فصل ۷ دربارهٔ جدا کردن کد به ماژول‌ها و فایل‌ها یاد گرفتید.
 
-behavior متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی محسوس است که مجموعه‌ای از helper functionها برای استفاده در چند integration test file داشته باشید و تلاش کنید گام‌های بخش [«Separating Modules into Different Files»][separating-modules-into-files]<!-- ignore --> فصل ۷ را برای extract کردن آن‌ها به ماژول common دنبال کنید. برای مثال، اگر _tests/common.rs_ ایجاد کنیم و تابعی به نام `setup` را در آن قرار دهیم، می‌توانیم برخی کد به `setup` اضافه کنیم که می‌خواهیم از چند تابع تست در چند test file فراخوانی کنیم:
+رفتار متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی به چشم میاد که چندتا تابع کمکی دارید که می‌خواید توی چندتا فایل integration test استفاده کنید و سعی می‌کنید قدم‌های بخش [«جدا کردن ماژول‌ها توی فایل‌های مختلف»][separating-modules-into-files]<!-- ignore --> فصل ۷ رو برای بردنشون توی یه ماژول مشترک دنبال کنید. مثلاً اگه _tests/common.rs_ رو بسازیم و یه تابع به اسم `setup` توش بذاریم، می‌تونیم کدی به `setup` اضافه کنیم که می‌خوایم از چندتا تابع تست توی چندتا فایل تست فراخوانیش کنیم:
 
 <span class="filename">Filename: tests/common.rs</span>
 
@@ -113,13 +113,13 @@ behavior متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی �
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/tests/common.rs}}
 ```
 
-وقتی تست‌ها را دوباره اجرا می‌کنیم، بخش جدیدی در test output برای فایل _common.rs_ می‌بینیم، حتی اگر این فایل هیچ تابع تستی نداشته باشد و function `setup` را از هیچ جایی فراخوانی نکرده باشیم:
+وقتی دوباره تست‌ها رو اجرا کنیم، یه بخش جدید توی خروجی تست برای فایل _common.rs_ می‌بینیم، با اینکه این فایل هیچ تابع تستی نداره و تابع `setup` رو هم از هیچ‌جا فراخوانی نکردیم:
 
 ```console
 {{#include ../listings/ch11-writing-automated-tests/no-listing-12-shared-test-code-problem/output.txt}}
 ```
 
-داشتن `common` در نتایج تست با نمایش `running 0 tests` برای آن آن چیزی نیست که می‌خواستیم. ما فقط می‌خواستیم برخی کد را با دیگر integration test fileها به اشتراک بگذاریم. برای جلوگیری از ظاهر شدن `common` در test output، به جای ایجاد _tests/common.rs_، _tests/common/mod.rs_ ایجاد می‌کنیم. پوشهٔ پروژه اکنون به این شکل است:
+اینکه `common` با `running 0 tests` توی نتیجهٔ تست‌ها بیاد چیزی نیست که می‌خواستیم. ما فقط می‌خواستیم یه مقدار کد رو با بقیهٔ فایل‌های integration test به اشتراک بذاریم. برای اینکه `common` توی خروجی تست نیاد، به‌جای ساختن _tests/common.rs_، فایل _tests/common/mod.rs_ رو می‌سازیم. حالا پوشهٔ پروژه این شکلیه:
 
 ```text
 ├── Cargo.lock
@@ -132,9 +132,9 @@ behavior متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی �
     └── integration_test.rs
 ```
 
-این naming convention قدیمی‌تر است که راست نیز می‌فهمد و در [«Alternate File Paths»][alt-paths]<!-- ignore --> فصل ۷ ذکر کردیم. نام‌گذاری فایل به این شکل به راست می‌گوید ماژول `common` را به‌عنوان integration test file treat نکند. وقتی کد تابع `setup` را به _tests/common/mod.rs_ منتقل می‌کنیم و فایل _tests/common.rs_ را حذف می‌کنیم، بخش در test output دیگر ظاهر نمی‌شود. فایل‌های در subdirectoryهای پوشهٔ _tests_ به‌عنوان crateهای جداگانه کامپایل نمی‌شوند و sectionهایی در test output ندارند.
+این همون قرارداد اسم‌گذاری قدیمی‌تریه که راست هم می‌شناسدش و توی [«مسیرهای جایگزین فایل»][alt-paths]<!-- ignore --> فصل ۷ ازش گفتیم. اسم‌گذاری فایل به این شکل به راست می‌گه ماژول `common` رو یه فایل integration test حساب نکنه. وقتی کد تابع `setup` رو به _tests/common/mod.rs_ منتقل کنیم و فایل _tests/common.rs_ رو حذف کنیم، اون بخش دیگه توی خروجی تست نمیاد. فایل‌های زیرپوشه‌های پوشهٔ _tests_ به شکل crate جدا کامپایل نمی‌شن و توی خروجی تست هم بخشی ندارن.
 
-پس از ایجاد _tests/common/mod.rs_، می‌توانیم آن را از هر یک از integration test fileها به‌عنوان ماژول استفاده کنیم. در اینجا مثالی از فراخوانی تابع `setup` از تست `it_adds_two` در _tests/integration_test.rs_:
+بعد از ساختن _tests/common/mod.rs_، می‌تونیم به شکل یه ماژول از هر کدوم از فایل‌های integration test ازش استفاده کنیم. این یه مثال از فراخوانی تابع `setup` از تست `it_adds_two` توی _tests/integration_test.rs_ هست:
 
 <span class="filename">Filename: tests/integration_test.rs</span>
 
@@ -142,21 +142,21 @@ behavior متفاوت فایل‌های پوشهٔ _tests_ بیشتر وقتی �
 {{#rustdoc_include ../listings/ch11-writing-automated-tests/no-listing-13-fix-shared-test-code-problem/tests/integration_test.rs}}
 ```
 
-توجه کنید declaration `mod common;` همان module declarationی است که در list 7-21 نشان دادیم. سپس، در تابع تست، می‌توانیم تابع `common::setup()` را فراخوانی کنیم.
+دقت کنید که اعلان `mod common;` همون اعلان ماژولیه که توی لیست 7-21 نشون دادیم. بعد توی تابع تست می‌تونیم تابع `common::setup()` رو فراخوانی کنیم.
 
 <span id="integration-tests-for-binary-crates"></span>
-#### Integration Testها برای binary crateها
+#### Integration Testها برای Binary Crateها
 
-اگر پروژهٔ ما binary crateای است که تنها فایل _src/main.rs_ دارد و فایل _src/lib.rs_ ندارد، نمی‌توانیم integration testها را در پوشهٔ _tests_ ایجاد کنیم و توابع تعریف‌شده در فایل _src/main.rs_ را با statement `use` به scope بیاوریم. تنها library crateها توابعی را که crateهای دیگر می‌توانند استفاده کنند expose می‌کنند؛ binary crateها meant to be run on their own هستند.
+اگه پروژه‌مون یه binary crate باشه که فقط فایل _src/main.rs_ داره و فایل _src/lib.rs_ نداره، نمی‌تونیم توی پوشهٔ _tests_ براش integration test بسازیم و با دستور `use` تابع‌های تعریف‌شده توی فایل _src/main.rs_ رو به scope بیاریم. فقط library crateها تابع‌هایی رو در دسترس می‌ذارن که crateهای دیگه بتونن ازشون استفاده کنن؛ binary crateها برای این هستن که خودشون اجرا بشن.
 
-این یکی از دلایلی است که پروژه‌های راست که binary فراهم می‌کنند فایل _src/main.rs_ ساده‌ای دارند که logic را که در فایل _src/lib.rs_ زندگی می‌کند فراخوانی می‌کند. با استفاده از آن structure، integration testها _می‌توانند_ library crate را با `use` تست کنند تا functionality مهم در دسترس قرار گیرد. اگر functionality مهم کار کند، مقدار کم کد در فایل _src/main.rs_ نیز کار خواهد کرد و آن مقدار کم کد نیازی به تست ندارد.
+این یکی از دلیل‌هاییه که پروژه‌های راستی که یه binary دارن، یه فایل _src/main.rs_ ساده دارن که منطق داخل فایل _src/lib.rs_ رو فراخوانی می‌کنه. با این ساختار، integration testها _می‌تونن_ library crate رو با `use` تست کنن و قابلیت‌های مهم در دسترسشون باشه. اگه قابلیت‌های مهم کار کنن، اون یه ذره کد توی فایل _src/main.rs_ هم کار می‌کنه و نیازی به تست نداره.
 
 <span id="summary"></span>
 ## خلاصه
 
-امکانات تست راست راهی برای مشخص کردن چگونگی عملکرد کد فراهم می‌کنند تا تضمین کنید همان‌طور که expect می‌کنید کار می‌کند، حتی وقتی تغییراتی می‌دهید. Unit testها بخش‌های مختلف library را separately exercise می‌کنند و می‌توانند private implementation detailها را تست کنند. Integration testها بررسی می‌کنند که بسیاری از بخش‌های library به‌طور correct با هم کار می‌کنند و آن‌ها از public API library برای تست کد به همان شکلی که کد external آن را استفاده خواهد کرد استفاده می‌کنند. حتی اگر type system و ownership ruleهای راست به جلوگیری از برخی kindهای bug کمک می‌کنند، تست‌ها همچنان برای کاهش logic bugهای مرتبط با چگونگی expected behavior کد شما مهم هستند.
+امکانات تست راست راهی بهتون می‌ده که مشخص کنید کد باید چطور کار کنه تا مطمئن بشید حتی وقتی تغییرش می‌دید، باز هم همون‌طور که انتظار دارید کار می‌کنه. unit testها بخش‌های مختلف یه کتابخونه رو جداگونه امتحان می‌کنن و می‌تونن جزئیات پیاده‌سازی خصوصی رو تست کنن. integration testها بررسی می‌کنن که بخش‌های مختلف کتابخونه کنار هم درست کار کنن و کد رو با API عمومی کتابخونه، درست همون‌طور که کد خارجی ازش استفاده می‌کنه، تست می‌کنن. با اینکه سیستم نوع و قاعده‌های مالکیت راست جلوی بعضی از باگ‌ها رو می‌گیرن، تست‌ها هنوز هم برای کم کردن باگ‌های منطقی مربوط به رفتار مورد انتظار کدتون مهمن.
 
-بیایید دانشی را که در این فصل و فصل‌های قبل یاد گرفتید ترکیب کنیم تا روی پروژه‌ای کار کنیم!
+بیاید چیزهایی رو که توی این فصل و فصل‌های قبلی یاد گرفتید کنار هم بذاریم و روی یه پروژه کار کنیم!
 
 [paths]: ch07-03-paths-for-referring-to-an-item-in-the-module-tree.html
 [separating-modules-into-files]: ch07-05-separating-modules-into-different-files.html

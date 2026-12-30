@@ -1,9 +1,60 @@
-html, body {
-  direction: rtl;
-  text-align: right;
+@font-face {
+  font-family: "Vazirmatn";
+  src: url("../fonts/Vazirmatn-variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
 }
 
-pre, code, .hljs {
+:root {
+  /* Vazirmatn covers Persian text inside code, such as comments. */
+  --mono-font: "Source Code Pro", Consolas, "Ubuntu Mono", Menlo, "DejaVu Sans Mono", "Vazirmatn", monospace, monospace;
+}
+
+html {
+  font-family: "Vazirmatn", "Open Sans", sans-serif;
+}
+
+html, body {
+  direction: rtl;
+  text-align: start;
+}
+
+.content p,
+.content li,
+.content dd,
+.content td {
+  line-height: 1.9;
+}
+
+/* Slanted Persian is hard to read, so emphasize with weight instead. */
+.content em {
+  font-style: normal;
+  font-weight: 600;
+}
+
+/*
+  Code is always left to right. Inline code also has to be isolated from the
+  Persian text around it, otherwise `HashSet<i32>` is shown as `<HashSet<i32`.
+*/
+pre {
+  direction: ltr;
+  text-align: left;
+}
+
+code,
+kbd,
+.hljs {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+pre code {
+  text-align: left;
+}
+
+/* rtl.js marks the blocks that are entirely in English. */
+.content [dir="ltr"] {
   direction: ltr;
   text-align: left;
 }
@@ -12,6 +63,20 @@ table {
   direction: rtl;
 }
 
+/* Do not split a short example such as `ident!{...}` over two lines. */
+td code {
+  white-space: nowrap;
+}
+
 img {
+  direction: ltr;
+}
+
+/* A block, so that "Filename: src/main.rs" lines up with the code below it. */
+.file-name {
+  display: block;
+}
+
+.menu-title {
   direction: ltr;
 }

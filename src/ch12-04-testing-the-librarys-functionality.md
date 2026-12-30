@@ -2,27 +2,27 @@
 <a id="developing-the-librarys-functionality-with-test-driven-development"></a>
 
 <span id="adding-functionality-with-test-driven-development"></span>
-## افزودن functionality با test-driven development
+## اضافه کردن قابلیت با توسعهٔ آزمون‌محور (TDD)
 
-حال که search logic را در _src/lib.rs_ از function `main` جدا کرده‌ایم، نوشتن تست برای core functionality کد ما بسیار آسان‌تر است. می‌توانیم functionها را directly با آرگومان‌های متفاوت فراخوانی کنیم و return valueها را بدون نیاز به فراخوانی binary خود از command line بررسی کنیم.
+حالا که منطق جستجو رو توی _src/lib.rs_ جدا از تابع `main` داریم، نوشتن تست برای قابلیت اصلی کدمون خیلی راحت‌تره. می‌تونیم تابع‌ها رو مستقیم با آرگومان‌های مختلف فراخوانی کنیم و مقدار برگشتیشون رو بررسی کنیم، بدون اینکه مجبور باشیم binaryمون رو از خط فرمان فراخوانی کنیم.
 
-در این بخش، searching logic را به برنامهٔ `minigrep` با استفاده از test-driven development (TDD) process با گام‌های زیر اضافه می‌کنیم:
+توی این بخش، منطق جستجو رو با فرایند توسعهٔ آزمون‌محور (test-driven development یا TDD) و با این قدم‌ها به برنامهٔ `minigrep` اضافه می‌کنیم:
 
-1. تستی بنویسید که fail می‌شود و آن را اجرا کنید تا مطمئن شوید به دلیلی که expect می‌کنید fail می‌شود.
-2. فقط به اندازهٔ کافی کد بنویسید یا modify کنید تا تست جدید pass شود.
-3. کدی که just اضافه یا تغییر دادید را refactor کنید و مطمئن شوید تست‌ها continue به pass کردن می‌کنند.
-4. از گام ۱ تکرار کنید!
+1. یه تست بنویسید که شکست می‌خوره و اجراش کنید تا مطمئن بشید به همون دلیلی که انتظار دارید شکست می‌خوره.
+2. فقط اون‌قدر کد بنویسید یا تغییر بدید که تست جدید پاس بشه.
+3. کدی رو که تازه اضافه کردید یا تغییر دادید بازسازی کنید و مطمئن بشید تست‌ها همچنان پاس می‌شن.
+4. از قدم ۱ تکرار کنید!
 
-اگرچه فقط یکی از بسیاری از راه‌ها برای نوشتن نرم‌افزار است، TDD می‌تواند به drive کردن code design کمک کند. نوشتن تست پیش از نوشتن کدی که تست را pass می‌کند به حفظ test coverage بالا در طول فرآیند کمک می‌کند.
+با اینکه TDD فقط یکی از راه‌های زیاد نوشتن نرم‌افزاره، می‌تونه به شکل گرفتن طراحی کد کمک کنه. نوشتن تست قبل از کدی که باعث پاس شدنش می‌شه، کمک می‌کنه پوشش تست توی کل فرایند بالا بمونه.
 
-ما test-drive کردن implementation functionality را که actually جستجوی query string را در محتوای فایل انجام می‌دهد و list خطوطی که query را match می‌کنند را تولید می‌کند با functionی به نام `search` پوشش می‌دهیم.
+پیاده‌سازی قابلیتی رو که واقعاً دنبال رشتهٔ query توی محتوای فایل می‌گرده و لیستی از خط‌های جور با query تولید می‌کنه، به شکل آزمون‌محور جلو می‌بریم. این قابلیت رو توی تابعی به اسم `search` اضافه می‌کنیم.
 
 <span id="writing-a-failing-test"></span>
-### نوشتن تست failing
+### نوشتن یه تست که شکست می‌خوره
 
-در _src/lib.rs_، ماژول `tests` را با test function اضافه می‌کنیم، همان‌طور که در [فصل ۱۱][ch11-anatomy]<!-- ignore --> انجام دادیم. test function behaviorی را که می‌خواهیم function `search` داشته باشد مشخص می‌کند: query و text برای جستجو را می‌گیرد و تنها خطوط text که حاوی query هستند را برمی‌گرداند. list 12-15 این تست را نشان می‌دهد.
+توی _src/lib.rs_ یه ماژول `tests` با یه تابع تست اضافه می‌کنیم، همون‌طور که توی [فصل ۱۱][ch11-anatomy]<!-- ignore --> انجام دادیم. تابع تست رفتاری رو مشخص می‌کنه که می‌خوایم تابع `search` داشته باشه: یه query و متنی که باید توش بگرده رو می‌گیره و فقط خط‌هایی از متن رو برمی‌گردونه که query رو دارن. لیست 12-15 این تست رو نشون می‌ده.
 
-<Listing number="12-15" file-name="src/lib.rs" caption="ایجاد تست failing برای function `search` برای functionalityای که آرزو داریم داشته باشیم">
+<Listing number="12-15" file-name="src/lib.rs" caption="ساختن یه تست که شکست می‌خوره برای قابلیتی که آرزو داریم تابع `search` داشته باشه">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-15/src/lib.rs:here}}
@@ -30,11 +30,11 @@
 
 </Listing>
 
-این تست string `"duct"` را جستجو می‌کند. textی که جستجو می‌کنیم سه خط است که تنها یکی حاوی `"duct"` است (توجه کنید backslash after opening double quote به راست می‌گوید newline character را در ابتدای محتوای این string literal قرار ندهد). assert می‌کنیم که مقدار برگشتی از function `search` تنها خطی را که expect می‌کنیم contain می‌کند.
+این تست دنبال رشتهٔ `"duct"` می‌گرده. متنی که توش می‌گردیم سه خطه که فقط یکیشون `"duct"` رو داره (دقت کنید که بک‌اسلش بعد از گیومهٔ بازکننده به راست می‌گه کاراکتر خط جدید رو اول محتوای این string literal نذاره). بررسی می‌کنیم مقداری که از تابع `search` برمی‌گرده فقط همون خطی رو داشته باشه که انتظار داریم.
 
-اگر این تست را اجرا کنیم، right now fail می‌شود زیرا macro `unimplemented!` با پیام “not implemented” panic می‌کند. در accordance با principleهای TDD، گام کوچکی بر می‌داریم و فقط به اندازهٔ کافی کد برای جلوگیری از panic هنگام فراخوانی function با تعریف function `search` برای همیشه برگرداندن empty vector اضافه می‌کنیم، همان‌طور که در list 12-16 نشان داده شده. سپس تست باید کامپایل شود و fail شود زیرا empty vector با vector حاوی خط `"safe, fast, productive."` match نمی‌کند.
+اگه این تست رو اجرا کنیم، الان شکست می‌خوره، چون ماکروی `unimplemented!` با پیام “not implemented” panic می‌کنه. طبق اصول TDD، یه قدم کوچیک برمی‌داریم و فقط اون‌قدر کد اضافه می‌کنیم که تست موقع فراخوانی تابع panic نکنه؛ یعنی تابع `search` رو طوری تعریف می‌کنیم که همیشه یه vector خالی برگردونه، همون‌طور که توی لیست 12-16 می‌بینید. اون‌وقت تست باید کامپایل بشه و شکست بخوره، چون یه vector خالی با vectorای که خط `"safe, fast, productive."` رو داره جور درنمیاد.
 
-<Listing number="12-16" file-name="src/lib.rs" caption="تعریف just enough از function `search` تا فراخوانی آن panic نکند">
+<Listing number="12-16" file-name="src/lib.rs" caption="تعریف تابع `search` فقط در حدی که فراخوانیش panic نکنه">
 
 ```rust,noplayground
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-16/src/lib.rs:here}}
@@ -42,39 +42,39 @@
 
 </Listing>
 
-حال بحث کنیم چرا نیاز داریم lifetime `'a` explicit در signature function `search` تعریف کنیم و از آن lifetime با آرگومان `contents` و return value استفاده کنیم. یادآوری کنید در [فصل ۱۰][ch10-lifetimes]<!-- ignore --> که lifetime parameterها specify می‌کنند کدام argument lifetime به lifetime return value متصل است. در این مورد، نشان می‌دهیم که vector برگشتی باید contain string sliceهایی باشد که به sliceهای آرگومان `contents` (rather than آرگومان `query`) اشاره می‌کنند.
+حالا بیاید ببینیم چرا لازمه یه lifetime صریح `'a` توی امضای `search` تعریف کنیم و از اون lifetime برای آرگومان `contents` و مقدار برگشتی استفاده کنیم. از [فصل ۱۰][ch10-lifetimes]<!-- ignore --> یادتون بیاد که پارامترهای lifetime مشخص می‌کنن lifetime کدوم آرگومان به lifetime مقدار برگشتی وصله. اینجا نشون می‌دیم که vector برگشتی باید string sliceهایی داشته باشه که به sliceهایی از آرگومان `contents` اشاره می‌کنن (نه آرگومان `query`).
 
-به عبارت دیگر، به راست می‌گوییم دادهٔ برگشتی توسط function `search` به اندازهٔ دادهٔ پاس‌داده‌شده به function `search` در آرگومان `contents` عمر خواهد کرد. این مهم است! دادهٔ referenced _by_ یک slice باید برای valid بودن reference valid باشد؛ اگر کامپایلر فرض کند ما string sliceهای `query` rather than `contents` می‌سازیم، safety checking را incorrectly انجام می‌دهد.
+به عبارت دیگه، به راست می‌گیم داده‌ای که تابع `search` برمی‌گردونه همون‌قدر زنده می‌مونه که داده‌ای که توی آرگومان `contents` به تابع `search` داده شده. این مهمه! داده‌ای که یه slice _بهش_ اشاره می‌کنه باید معتبر باشه تا reference معتبر باشه؛ اگه کامپایلر فرض کنه داریم از `query` string slice می‌سازیم نه از `contents`، بررسی امنیتش رو اشتباه انجام می‌ده.
 
-اگر lifetime annotationها را فراموش کنیم و تلاش کنیم این function را کامپایل کنیم، این خطا را می‌گیریم:
+اگه annotationهای lifetime رو فراموش کنیم و بخوایم این تابع رو کامپایل کنیم، این خطا رو می‌گیریم:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-02-missing-lifetimes/output.txt}}
 ```
 
-راست نمی‌تواند بداند کدام یک از دو پارامتر را برای output نیاز داریم، بنابراین باید explicitly به آن بگوییم. توجه کنید help text پیشنهاد می‌کند همان lifetime parameter را برای تمام پارامترها و output type مشخص کنید که incorrect است! چون `contents` پارامتری است که تمام text ما را contain می‌کند و می‌خواهیم بخش‌های آن text را که match می‌کنند برگردانیم، می‌دانیم `contents` تنها پارامتری است که باید با syntax lifetime به return value متصل شود.
+راست نمی‌تونه بدونه برای خروجی کدوم یکی از دو تا پارامتر رو لازم داریم، پس باید صریح بهش بگیم. دقت کنید که متن راهنما پیشنهاد می‌کنه همون پارامتر lifetime رو برای همهٔ پارامترها و نوع خروجی مشخص کنیم که اشتباهه! چون `contents` پارامتریه که همهٔ متنمون رو داره و می‌خوایم بخش‌هایی از همون متن رو که جور درمیان برگردونیم، می‌دونیم `contents` تنها پارامتریه که باید با سینتکس lifetime به مقدار برگشتی وصل بشه.
 
-دیگر زبان‌های برنامه‌نویسی از شما نمی‌خواهند آرگومان‌ها را به return valueها در signature متصل کنید، اما این practice با گذشت زمان آسان‌تر خواهد شد. ممکن است بخواهید این مثال را با مثال‌های بخش [«Validating References with Lifetimes»][validating-references-with-lifetimes]<!-- ignore --> در فصل ۱۰ مقایسه کنید.
+بقیهٔ زبان‌های برنامه‌نویسی ازتون نمی‌خوان توی امضا آرگومان‌ها رو به مقدارهای برگشتی وصل کنید، ولی این کار با گذشت زمان راحت‌تر می‌شه. شاید بخواید این مثال رو با مثال‌های بخش [«اعتبارسنجی referenceها با Lifetimeها»][validating-references-with-lifetimes]<!-- ignore --> فصل ۱۰ مقایسه کنید.
 
 <span id="writing-code-to-pass-the-test"></span>
-### نوشتن کد برای pass کردن تست
+### نوشتن کدی که تست رو پاس کنه
 
-right now، تست ما fail می‌شود زیرا همیشه empty vector برمی‌گردانیم. برای fix کردن آن و implement کردن `search`، برنامهٔ ما باید این گام‌ها را دنبال کند:
+الان تستمون شکست می‌خوره چون همیشه یه vector خالی برمی‌گردونیم. برای درست کردنش و پیاده‌سازی `search`، برنامه‌مون باید این قدم‌ها رو دنبال کنه:
 
-1. iterate through هر خط contents.
-2. بررسی کنید آیا خط حاوی query string ما است.
-3. اگر هست، آن را به list مقادیری که برمی‌گردانیم اضافه کنید.
-4. اگر نیست، هیچ کاری نکنید.
-5. list نتایجی که match می‌کنند را برگردانید.
+1. روی هر خط محتوا بچرخه.
+2. بررسی کنه که خط، رشتهٔ query ما رو داره یا نه.
+3. اگه داره، به لیست مقدارهایی که برمی‌گردونیم اضافه‌ش کنه.
+4. اگه نداره، هیچ کاری نکنه.
+5. لیست نتیجه‌هایی رو که جور درمیان برگردونه.
 
-بیایید هر گام را کار کنیم، شروع با iterating through خطوط.
+بیاید قدم‌به‌قدم جلو بریم و از چرخیدن روی خط‌ها شروع کنیم.
 
 <span id="iterating-through-lines-with-the-lines-method"></span>
-#### Iterate کردن through خطوط با method `lines`
+#### چرخیدن روی خط‌ها با متد `lines`
 
-راست method مفیدی برای handle کردن line-by-line iteration stringها دارد که به‌طور convenient `lines` نامیده می‌شود و همان‌طور که در list 12-17 نشان داده شده کار می‌کند. توجه کنید این هنوز کامپایل نمی‌شود.
+راست یه متد به‌دردبخور برای چرخیدن خط‌به‌خط روی رشته‌ها داره که اسمش هم خیلی مناسب `lines` گذاشته شده و همون‌طور که توی لیست 12-17 می‌بینید کار می‌کنه. دقت کنید که این هنوز کامپایل نمی‌شه.
 
-<Listing number="12-17" file-name="src/lib.rs" caption="Iterate کردن through هر خط در `contents`">
+<Listing number="12-17" file-name="src/lib.rs" caption="چرخیدن روی هر خط توی `contents`">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-17/src/lib.rs:here}}
@@ -82,14 +82,14 @@ right now، تست ما fail می‌شود زیرا همیشه empty vector بر
 
 </Listing>
 
-method `lines` iterator برمی‌گرداند. iteratorها را به‌طور کامل در [فصل ۱۳][ch13-iterators]<!-- ignore --> بحث می‌کنیم. اما یادآوری کنید این شیوهٔ استفاده از iterator را در [list 3-5][ch3-iter]<!-- ignore --> دیدید که در آنجا از حلقهٔ `for` با iterator برای اجرای برخی کد روی هر item در collection استفاده کردیم.
+متد `lines` یه iterator برمی‌گردونه. توی [فصل ۱۳][ch13-iterators]<!-- ignore --> مفصل دربارهٔ iteratorها حرف می‌زنیم. ولی یادتون بیاد که این شکل استفاده از iterator رو توی [لیست 3-5][ch3-iter]<!-- ignore --> دیدید؛ اونجا از یه حلقهٔ `for` با یه iterator استفاده کردیم تا روی هر آیتم یه کالکشن یه مقدار کد اجرا کنیم.
 
 <span id="searching-each-line-for-the-query"></span>
-#### جستجوی query در هر خط
+#### گشتن دنبال Query توی هر خط
 
-next، بررسی می‌کنیم آیا خط فعلی حاوی query string ما است. خوشبختانه، stringها method مفیدی به نام `contains` دارند که این کار را برای ما انجام می‌دهد! فراخوانی method `contains` را در function `search` اضافه کنید، همان‌طور که در list 12-18 نشان داده شده. توجه کنید این هنوز کامپایل نمی‌شود.
+بعد بررسی می‌کنیم که خط فعلی رشتهٔ query ما رو داره یا نه. خوشبختانه رشته‌ها یه متد به‌دردبخور به اسم `contains` دارن که این کار رو برامون انجام می‌ده! یه فراخوانی متد `contains` به تابع `search` اضافه کنید، همون‌طور که توی لیست 12-18 می‌بینید. دقت کنید که این باز هم هنوز کامپایل نمی‌شه.
 
-<Listing number="12-18" file-name="src/lib.rs" caption="افزودن functionality برای دیدن اینکه آیا خط حاوی string در `query` است">
+<Listing number="12-18" file-name="src/lib.rs" caption="اضافه کردن قابلیتی برای دیدن اینکه خط، رشتهٔ توی `query` رو داره یا نه">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-18/src/lib.rs:here}}
@@ -97,14 +97,14 @@ next، بررسی می‌کنیم آیا خط فعلی حاوی query string م�
 
 </Listing>
 
-در حال حاضر، ما functionality را build می‌کنیم. برای کامپایل کد، باید مقداری از body برگردانیم همان‌طور که در signature function نشان دادیم.
+فعلاً داریم قابلیت رو کم‌کم می‌سازیم. برای اینکه کد کامپایل بشه، باید همون‌طور که توی امضای تابع گفتیم، یه مقدار از بدنه برگردونیم.
 
 <span id="storing-matching-lines"></span>
-#### ذخیرهٔ خطوط match‌شده
+#### ذخیرهٔ خط‌هایی که جور درمیان
 
-برای پایان دادن به این function، به راهی برای ذخیرهٔ خطوط match‌شده‌ای که می‌خواهیم برگردانیم نیاز داریم. برای آن، می‌توانیم vector mutable قبل از حلقهٔ `for` ایجاد کنیم و method `push` را برای ذخیرهٔ `line` در vector فراخوانی کنیم. after حلقهٔ `for`، vector را برمی‌گردانیم، همان‌طور که در list 12-19 نشان داده شده.
+برای تموم کردن این تابع، راهی لازم داریم که خط‌های جوری رو که می‌خوایم برگردونیم ذخیره کنیم. برای این کار می‌تونیم قبل از حلقهٔ `for` یه vector mutable بسازیم و با فراخوانی متد `push`، یه `line` رو توی vector ذخیره کنیم. بعد از حلقهٔ `for`، vector رو برمی‌گردونیم، همون‌طور که توی لیست 12-19 می‌بینید.
 
-<Listing number="12-19" file-name="src/lib.rs" caption="ذخیرهٔ خطوطی که match می‌کنند تا بتوانیم آن‌ها را برگردانیم">
+<Listing number="12-19" file-name="src/lib.rs" caption="ذخیرهٔ خط‌هایی که جور درمیان تا بتونیم برشون گردونیم">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch12-an-io-project/listing-12-19/src/lib.rs:here}}
@@ -112,37 +112,37 @@ next، بررسی می‌کنیم آیا خط فعلی حاوی query string م�
 
 </Listing>
 
-حال function `search` باید تنها خطوطی که حاوی `query` هستند را برگرداند و تست ما باید pass شود. بیایید تست را اجرا کنیم:
+حالا تابع `search` باید فقط خط‌هایی رو برگردونه که `query` رو دارن و تستمون باید پاس بشه. بیاید تست رو اجرا کنیم:
 
 ```console
 {{#include ../listings/ch12-an-io-project/listing-12-19/output.txt}}
 ```
 
-تست ما pass شد، بنابراین می‌دانیم کار می‌کند!
+تستمون پاس شد، پس می‌دونیم که کار می‌کنه!
 
-در این نقطه، می‌توانستیم opportunityهایی برای refactor کردن implementation function جستجو while keeping تست‌ها pass کردن برای حفظ همان functionality را در نظر بگیریم. کد در function جستجو آنقدر بد نیست، اما از برخی featureهای مفید iteratorها استفاده نمی‌کند. ما به این مثال در [فصل ۱۳][ch13-iterators]<!-- ignore --> برمی‌گردیم که در آنجا iteratorها را به‌طور کامل بررسی می‌کنیم و نحوهٔ بهبود آن را می‌بینیم.
+توی این مرحله می‌تونیم به فرصت‌هایی برای بازسازی پیاده‌سازی تابع جستجو فکر کنیم، در حالی که تست‌ها رو پاس نگه می‌داریم تا قابلیت همون بمونه. کد تابع جستجو خیلی هم بد نیست، ولی از بعضی قابلیت‌های به‌دردبخور iteratorها استفاده نمی‌کنه. توی [فصل ۱۳][ch13-iterators]<!-- ignore --> به این مثال برمی‌گردیم؛ اونجا iteratorها رو مفصل بررسی می‌کنیم و می‌بینیم چطور می‌شه بهترش کرد.
 
-حال کل برنامه باید کار کند! بیایید آن را امتحان کنیم، اول با واژه‌ای که باید exactly یک خط از شعر Emily Dickinson را برگرداند: _frog_.
+حالا کل برنامه باید کار کنه! بیاید امتحانش کنیم، اول با کلمه‌ای که باید دقیقاً یه خط از شعر Emily Dickinson رو برگردونه: _frog_.
 
 ```console
 {{#include ../listings/ch12-an-io-project/no-listing-02-using-search-in-run/output.txt}}
 ```
 
-Cool! حال واژه‌ای را که چند خط را match می‌کند امتحان کنیم، مانند _body_:
+چه باحال! حالا بیاید یه کلمه رو امتحان کنیم که با چند خط جور درمیاد، مثل _body_:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-03-multiple-matches/output.txt}}
 ```
 
-و در نهایت، بیایید مطمئن شویم هیچ خطی وقتی واژه‌ای را جستجو می‌کنیم که anywhere در شعر نیست، مانند _monomorphization_، نمی‌گیریم:
+و در آخر، بیاید مطمئن بشیم وقتی دنبال کلمه‌ای می‌گردیم که هیچ‌جای شعر نیست، مثل _monomorphization_، هیچ خطی نمی‌گیریم:
 
 ```console
 {{#include ../listings/ch12-an-io-project/output-only-04-no-matches/output.txt}}
 ```
 
-عالی! نسخهٔ mini خودمان از ابزار classic ساختیم و بسیار یاد گرفتیم دربارهٔ چگونگی structure کردن applicationها. همچنین کمی دربارهٔ file input و output، طول عمرها، تست و command line parsing یاد گرفتیم.
+عالیه! نسخهٔ کوچیک خودمون از یه ابزار کلاسیک رو ساختیم و کلی دربارهٔ ساختار دادن به برنامه‌ها یاد گرفتیم. یه کم هم دربارهٔ ورودی و خروجی فایل، lifetimeها، تست و تجزیهٔ خط فرمان یاد گرفتیم.
 
-برای round out کردن این پروژه، به‌طور مختصر demonstrate می‌کنیم چگونه با environment variableها کار کنیم و چگونه به standard error چاپ کنیم که هر دو هنگام نوشتن command line programها مفید هستند.
+برای کامل کردن این پروژه، کوتاه نشون می‌دیم چطور با متغیرهای محیطی کار کنید و چطور توی خطای استاندارد چاپ کنید؛ هر دو موقع نوشتن برنامه‌های خط فرمان به درد می‌خورن.
 
 [validating-references-with-lifetimes]: ch10-03-lifetime-syntax.html#validating-references-with-lifetimes
 [ch11-anatomy]: ch11-01-writing-tests.html#the-anatomy-of-a-test-function

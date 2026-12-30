@@ -1,22 +1,22 @@
 <span id="validating-references-with-lifetimes"></span>
-## اعتبارسنجی referenceها با طول عمرها
+## اعتبارسنجی referenceها با Lifetimeها
 
-طول عمرها (lifetime) نوع دیگری از جنریک هستند که قبلاً استفاده کرده‌ایم. به جای تضمین اینکه نوع behavior مورد نظر ما را دارد، طول عمرها تضمین می‌کنند referenceها تا زمانی که به آن‌ها نیاز داریم valid بمانند.
+lifetimeها (طول عمرها) یه جور دیگه از generic هستن که تا الان هم داشتیم ازشون استفاده می‌کردیم. به‌جای اینکه مطمئن بشن یه نوع رفتاری رو که می‌خوایم داره، lifetimeها مطمئن می‌شن که referenceها تا هر وقت که لازمشون داریم معتبرن.
 
-یک جزئیات که در بخش [«referenceها و قرض‌گیری»][references-and-borrowing]<!-- ignore --> فصل ۴ بحث نکردیم این است که هر reference در راست طول عمری دارد که scopeای است که در آن reference valid است. بیشتر وقت‌ها، طول عمرها implicit و inferred هستند، درست مانند اینکه بیشتر وقت‌ها انواع inferred هستند. ما تنها وقتی required به annotate کردن انواع هستیم که چند نوع ممکن باشد. به شکل مشابه، باید طول عمرها را وقتی annotate کنیم که طول عمر referenceها ممکن است به چند شکل متفاوت مرتبط باشند. راست از ما می‌خواهد این relationships را با استفاده از generic lifetime parameterها annotate کنیم تا تضمین کند referenceهای واقعی استفاده‌شده در runtime قطعاً valid خواهند بود.
+یه نکته‌ای که توی بخش [«Referenceها و قرض‌گیری»][references-and-borrowing]<!-- ignore --> فصل ۴ نگفتیم اینه که هر reference توی راست یه lifetime داره، یعنی scopeای که اون reference توش معتبره. بیشتر وقت‌ها lifetimeها ضمنی هستن و استنباط می‌شن، درست مثل نوع‌ها که بیشتر وقت‌ها استنباط می‌شن. فقط وقتی مجبوریم نوع رو مشخص کنیم که چندتا نوع ممکن باشه. به همین شکل، وقتی lifetime referenceها ممکنه به چند شکل مختلف به هم مربوط باشن، باید lifetimeها رو مشخص کنیم. راست ازمون می‌خواد این رابطه‌ها رو با پارامترهای lifetime generic مشخص کنیم تا مطمئن بشه referenceهایی که واقعاً موقع اجرا استفاده می‌شن قطعاً معتبرن.
 
-annotate کردن طول عمرها حتی مفهومی نیست که بیشتر زبان‌های برنامه‌نویسی دیگر داشته باشند، بنابراین این موضوع unfamiliar خواهد بود. اگرچه در این فصل طول عمرها را به‌طور کامل پوشش نمی‌دهیم، common wayهایی که ممکن است syntax طول عمر را مواجه شوید را بحث می‌کنیم تا با مفهوم comfortable شوید.
+مشخص کردن lifetimeها اصلاً مفهومی نیست که بیشتر زبان‌های برنامه‌نویسی دیگه داشته باشن، پس این موضوع براتون ناآشنا به نظر میاد. توی این فصل lifetimeها رو کامل پوشش نمی‌دیم، ولی دربارهٔ شکل‌های رایجی که ممکنه به سینتکس lifetime بربخورید حرف می‌زنیم تا با این مفهوم راحت بشید.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="preventing-dangling-references-with-lifetimes"></a>
 
 <span id="dangling-references"></span>
-### referenceهای dangling
+### Referenceهای آویزون (Dangling)
 
-هدف اصلی طول عمرها جلوگیری از dangling referenceهاست که اگر اجازهٔ وجود داشتن داشتند، برنامه را وادار می‌کردند به داده‌ای غیر از دادهٔ مورد نظر اشاره کند. برنامهٔ list 10-16 را در نظر بگیرید که scope بیرونی و scope داخلی دارد.
+هدف اصلی lifetimeها جلوگیری از dangling reference هست؛ اگه اجازهٔ وجود داشتن داشتن، باعث می‌شدن برنامه به داده‌ای غیر از اونی که قرار بوده اشاره کنه. برنامهٔ لیست 10-16 رو ببینید که یه scope بیرونی و یه scope داخلی داره.
 
-<Listing number="10-16" caption="تلاش برای استفاده از referenceای که مقدار آن از scope خارج شده">
+<Listing number="10-16" caption="تلاش برای استفاده از referenceای که مقدارش از scope خارج شده">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/src/main.rs}}
@@ -24,22 +24,22 @@ annotate کردن طول عمرها حتی مفهومی نیست که بیشتر
 
 </Listing>
 
-> نکته: مثال‌های listهای 10-16، 10-17 و 10-23 متغیرهایی را بدون مقدار اولیه اعلان می‌کنند، بنابراین نام متغیر در scope بیرونی وجود دارد. در نگاه اول، این ممکن است در conflict با اینکه راست مقدار null ندارد به نظر برسد. با این حال، اگر تلاش کنیم متغیری را پیش از دادن مقدار به آن استفاده کنیم، خطای compile-time می‌گیریم که indeed نشان می‌دهد راست اجازهٔ مقدار null را نمی‌دهد.
+> نکته: مثال‌های لیست‌های 10-16، 10-17 و 10-23 متغیرهایی رو بدون مقدار اولیه اعلان می‌کنن، پس اسم متغیر توی scope بیرونی وجود داره. در نگاه اول ممکنه به نظر بیاد این با اینکه راست مقدار null نداره تناقض داره. ولی اگه سعی کنیم قبل از مقدار دادن به یه متغیر ازش استفاده کنیم، خطای زمان کامپایل می‌گیریم که نشون می‌ده راست واقعاً اجازهٔ مقدار null رو نمی‌ده.
 
-scope بیرونی متغیری به نام `r` بدون مقدار اولیه اعلان می‌کند و scope داخلی متغیری به نام `x` با مقدار اولیهٔ `5` اعلان می‌کند. داخل scope داخلی، تلاش می‌کنیم مقدار `r` را به‌عنوان reference به `x` تنظیم کنیم. سپس scope داخلی پایان می‌یابد و تلاش می‌کنیم مقدار در `r` را چاپ کنیم. این کد کامپایل نمی‌شود، زیرا مقداری که `r` به آن اشاره می‌کند پیش از تلاش ما برای استفاده از آن از scope خارج شده. این پیام خطا:
+scope بیرونی متغیری به اسم `r` رو بدون مقدار اولیه اعلان می‌کنه و scope داخلی متغیری به اسم `x` رو با مقدار اولیهٔ `5`. داخل scope داخلی سعی می‌کنیم مقدار `r` رو یه reference به `x` بذاریم. بعد scope داخلی تموم می‌شه و سعی می‌کنیم مقدار `r` رو چاپ کنیم. این کد کامپایل نمی‌شه، چون مقداری که `r` بهش اشاره می‌کنه قبل از اینکه ازش استفاده کنیم از scope خارج شده. این پیام خطاشه:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-16/output.txt}}
 ```
 
-پیام خطا بیان می‌کند متغیر `x` “does not live long enough.” دلیل این است که `x` وقتی scope داخلی در خط ۷ پایان می‌یابد از scope خارج می‌شود. اما `r` همچنان برای scope بیرونی valid است؛ چون scope آن بزرگ‌تر است، می‌گوییم “lives longer.” اگر راست اجازه می‌داد این کد کار کند، `r` به حافظه‌ای اشاره می‌کرد که هنگام خروج `x` از scope deallocate شده و هر کاری که با `r` تلاش می‌کردیم به‌درستی کار نمی‌کرد. پس راست چگونه تعیین می‌کند این کد invalid است؟ از borrow checker استفاده می‌کند.
+پیام خطا می‌گه متغیر `x` “does not live long enough.” (یعنی به اندازهٔ کافی عمر نمی‌کنه). دلیلش اینه که `x` وقتی scope داخلی توی خط ۷ تموم می‌شه، از scope خارج می‌شه. ولی `r` هنوز برای scope بیرونی معتبره؛ چون scopeش بزرگ‌تره، می‌گیم “lives longer.” (بیشتر عمر می‌کنه). اگه راست اجازه می‌داد این کد کار کنه، `r` به حافظه‌ای اشاره می‌کرد که موقع خارج شدن `x` از scope آزاد شده بود و هر کاری که سعی می‌کردیم با `r` بکنیم درست کار نمی‌کرد. پس راست از کجا می‌فهمه این کد نامعتبره؟ از یه borrow checker استفاده می‌کنه.
 
 <span id="the-borrow-checker"></span>
 ### Borrow Checker
 
-کامپایلر راست _borrow checker_ دارد که scopeها را مقایسه می‌کند تا تعیین کند آیا تمام borrowها valid هستند. list 10-17 همان کد list 10-16 را با annotationهای نشان‌دهندهٔ طول عمر متغیرها نشان می‌دهد.
+کامپایلر راست یه _borrow checker_ داره که scopeها رو با هم مقایسه می‌کنه تا ببینه همهٔ قرض‌ها معتبرن یا نه. لیست 10-17 همون کد لیست 10-16 رو با علامت‌هایی نشون می‌ده که lifetime متغیرها رو مشخص می‌کنن.
 
-<Listing number="10-17" caption="annotationهای طول عمر `r` و `x`، به ترتیب نام‌گذاری‌شده `'a` و `'b`">
+<Listing number="10-17" caption="مشخص کردن lifetime متغیرهای `r` و `x` که به ترتیب `'a` و `'b` نام‌گذاری شدن">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-17/src/main.rs}}
@@ -47,11 +47,11 @@ scope بیرونی متغیری به نام `r` بدون مقدار اولیه �
 
 </Listing>
 
-در اینجا، طول عمر `r` را با `'a` و طول عمر `x` را با `'b` annotate کرده‌ایم. همان‌طور که می‌بینید، بلوک داخلی `'b` بسیار کوچک‌تر از بلوک طول عمر بیرونی `'a` است. در زمان کامپایل، راست اندازهٔ دو طول عمر را مقایسه می‌کند و می‌بیند `r` طول عمر `'a` دارد اما به حافظه‌ای با طول عمر `'b` اشاره می‌کند. برنامه reject می‌شود زیرا `'b` کوتاه‌تر از `'a` است: subject reference به اندازهٔ خود reference عمر نمی‌کند.
+اینجا lifetime `r` رو با `'a` و lifetime `x` رو با `'b` مشخص کردیم. همون‌طور که می‌بینید، بلوک داخلی `'b` خیلی کوچیک‌تر از بلوک lifetime بیرونی `'a` هست. موقع کامپایل، راست اندازهٔ این دو تا lifetime رو مقایسه می‌کنه و می‌بینه که `r` lifetime `'a` رو داره ولی به حافظه‌ای با lifetime `'b` اشاره می‌کنه. برنامه رد می‌شه چون `'b` کوتاه‌تر از `'a` هست: چیزی که reference بهش اشاره می‌کنه به اندازهٔ خود reference عمر نمی‌کنه.
 
-list 10-18 کد را fix می‌کند تا dangling reference نداشته باشد و بدون error کامپایل شود.
+لیست 10-18 کد رو درست می‌کنه تا dangling reference نداشته باشه و بدون خطا کامپایل بشه.
 
-<Listing number="10-18" caption="reference معتبر زیرا داده طول عمر بلندتری از reference دارد">
+<Listing number="10-18" caption="یه reference معتبر، چون داده lifetime طولانی‌تری از reference داره">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-18/src/main.rs}}
@@ -59,16 +59,16 @@ list 10-18 کد را fix می‌کند تا dangling reference نداشته با
 
 </Listing>
 
-در اینجا، `x` طول عمر `'b` دارد که در این مورد بزرگ‌تر از `'a` است. این به این معنی است `r` می‌تواند به `x` اشاره کند زیرا راست می‌داند reference در `r` همیشه وقتی `x` valid است valid خواهد بود.
+اینجا `x` lifetime `'b` رو داره که توی این مورد بزرگ‌تر از `'a` هست. یعنی `r` می‌تونه به `x` اشاره کنه، چون راست می‌دونه که reference داخل `r` همیشه تا وقتی `x` معتبره، معتبر می‌مونه.
 
-حال که می‌دانید طول عمر referenceها کجا هستند و راست چگونه طول عمرها را تحلیل می‌کند تا تضمین کند referenceها همیشه valid خواهند بود، بیایید generic lifetimeها را در پارامترها و return valueهای تابع بررسی کنیم.
+حالا که می‌دونید lifetime referenceها کجاست و راست چطور lifetimeها رو تحلیل می‌کنه تا مطمئن بشه referenceها همیشه معتبرن، بیاید lifetimeهای generic رو توی پارامترها و مقدارهای برگشتی تابع‌ها بررسی کنیم.
 
 <span id="generic-lifetimes-in-functions"></span>
-### طول عمرهای جنریک در توابع
+### Lifetimeهای Generic توی تابع‌ها
 
-تابعی می‌نویسیم که longer از دو string slice را برمی‌گرداند. این تابع دو string slice می‌گیرد و یک string slice برمی‌گرداند. پس از پیاده‌سازی تابع `longest`، کد list 10-19 باید `The longest string is abcd` را چاپ کند.
+تابعی می‌نویسیم که از بین دو تا string slice، بلندتره رو برمی‌گردونه. این تابع دو تا string slice می‌گیره و یه string slice برمی‌گردونه. بعد از پیاده‌سازی تابع `longest`، کد لیست 10-19 باید `The longest string is abcd` رو چاپ کنه.
 
-<Listing number="10-19" file-name="src/main.rs" caption="تابع `main` که `longest` را برای یافتن longer از دو string slice فراخوانی می‌کند">
+<Listing number="10-19" file-name="src/main.rs" caption="یه تابع `main` که `longest` رو فراخوانی می‌کنه تا بلندترین string slice از بین دو تا رو پیدا کنه">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-19/src/main.rs}}
@@ -76,11 +76,11 @@ list 10-18 کد را fix می‌کند تا dangling reference نداشته با
 
 </Listing>
 
-توجه کنید می‌خواهیم تابع string sliceها را بگیرد که reference هستند، به جای stringها، زیرا نمی‌خواهیم تابع `longest` ownership پارامترهای خود را بگیرد. [«String Sliceها به‌عنوان پارامتر»][string-slices-as-parameters]<!-- ignore --> در فصل ۴ را برای بحث بیشتر دربارهٔ اینکه چرا پارامترهایی که در list 10-19 استفاده می‌کنیم همان‌هایی هستند که می‌خواهیم ببینید.
+دقت کنید که می‌خوایم تابع به‌جای string، string slice بگیره که reference هست، چون نمی‌خوایم تابع `longest` مالکیت پارامترهاش رو بگیره. برای توضیح بیشتر دربارهٔ اینکه چرا پارامترهایی که توی لیست 10-19 استفاده کردیم همون‌هایی هستن که می‌خوایم، [«String Sliceها به‌عنوان پارامتر»][string-slices-as-parameters]<!-- ignore --> فصل ۴ رو ببینید.
 
-اگر تلاش کنیم تابع `longest` را همان‌طور که در list 10-20 نشان داده شده پیاده‌سازی کنیم، کامپایل نمی‌شود.
+اگه سعی کنیم تابع `longest` رو مثل لیست 10-20 پیاده‌سازی کنیم، کامپایل نمی‌شه.
 
-<Listing number="10-20" file-name="src/main.rs" caption="پیاده‌سازی `longest` که longer از دو string slice را برمی‌گرداند اما هنوز کامپایل نمی‌شود">
+<Listing number="10-20" file-name="src/main.rs" caption="یه پیاده‌سازی از تابع `longest` که بلندترین string slice از بین دو تا رو برمی‌گردونه ولی هنوز کامپایل نمی‌شه">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/src/main.rs:here}}
@@ -88,24 +88,24 @@ list 10-18 کد را fix می‌کند تا dangling reference نداشته با
 
 </Listing>
 
-در عوض، خطای زیر را می‌گیریم که دربارهٔ طول عمرها صحبت می‌کند:
+به‌جاش این خطا رو می‌گیریم که دربارهٔ lifetimeها حرف می‌زنه:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-20/output.txt}}
 ```
 
-help text آشکار می‌کند return type نیاز به generic lifetime parameter روی خود دارد زیرا راست نمی‌تواند بگوید آیا reference برگشتی به `x` یا `y` اشاره می‌کند. در واقع، ما هم نمی‌دانیم، زیرا بلوک `if` در بدنهٔ این تابع reference به `x` و بلوک `else` reference به `y` برمی‌گرداند!
+متن راهنما می‌گه که نوع برگشتی به یه پارامتر lifetime generic نیاز داره، چون راست نمی‌تونه بفهمه referenceای که برمی‌گرده به `x` اشاره می‌کنه یا `y`. راستش خودمون هم نمی‌دونیم، چون بلوک `if` توی بدنهٔ این تابع یه reference به `x` برمی‌گردونه و بلوک `else` یه reference به `y`!
 
-وقتی این تابع را تعریف می‌کنیم، مقادیر concreteای که به این تابع پاس داده می‌شوند را نمی‌دانیم، بنابراین نمی‌دانیم آیا case `if` یا case `else` اجرا می‌شود. همچنین concrete lifetimeهای referenceهایی که پاس داده می‌شوند را نمی‌دانیم، بنابراین نمی‌توانیم scopeها را همان‌طور که در listهای 10-17 و 10-18 انجام دادیم بررسی کنیم تا تعیین کنیم آیا reference برگشتی همیشه valid خواهد بود. borrow checker هم نمی‌تواند این را تعیین کند، زیرا نمی‌داند طول عمرهای `x` و `y` چگونه با طول عمر return value مرتبط‌اند. برای رفع این خطا، generic lifetime parameterهایی اضافه می‌کنیم که relationship بین referenceها را تعریف می‌کنند تا borrow checker بتواند analysis خود را انجام دهد.
+وقتی داریم این تابع رو تعریف می‌کنیم، نمی‌دونیم چه مقدارهای مشخصی به این تابع داده می‌شه، پس نمی‌دونیم حالت `if` اجرا می‌شه یا حالت `else`. lifetime مشخص referenceهایی رو هم که داده می‌شن نمی‌دونیم، پس نمی‌تونیم مثل لیست‌های 10-17 و 10-18 به scopeها نگاه کنیم تا بفهمیم referenceای که برمی‌گردونیم همیشه معتبره یا نه. borrow checker هم نمی‌تونه این رو بفهمه، چون نمی‌دونه lifetimeهای `x` و `y` چه ربطی به lifetime مقدار برگشتی دارن. برای درست کردن این خطا، پارامترهای lifetime generic اضافه می‌کنیم که رابطهٔ بین referenceها رو مشخص می‌کنن تا borrow checker بتونه تحلیلش رو انجام بده.
 
 <span id="lifetime-annotation-syntax"></span>
-### syntax annotation طول عمر
+### سینتکس مشخص کردن Lifetime
 
-annotationهای طول عمر lifetime هیچ referenceای را تغییر نمی‌دهند. در عوض، relationship طول عمر چند reference را به یکدیگر بدون تأثیر بر طول عمرها توصیف می‌کنند. دقیقاً مانند اینکه توابع می‌توانند هر نوعی را وقتی signature type parameter جنریک مشخص می‌کند بپذیرند، توابع می‌توانند referenceهایی با هر طول عمر را با مشخص کردن generic lifetime parameter بپذیرند.
+مشخص کردن lifetime، طول عمر هیچ referenceای رو عوض نمی‌کنه. فقط رابطهٔ lifetimeهای چندتا reference رو با هم توصیف می‌کنه، بدون اینکه روی خود lifetimeها تأثیری بذاره. همون‌طور که وقتی امضای تابع یه پارامتر نوع generic داره، تابع می‌تونه هر نوعی رو قبول کنه، با مشخص کردن یه پارامتر lifetime generic هم تابع می‌تونه referenceهایی با هر lifetimeای رو قبول کنه.
 
-annotationهای طول عمر syntax کمی unusual دارند: نام‌های lifetime parameterها باید با apostrophe (`'`) شروع شوند و معمولاً همه lowercase و بسیار کوتاه هستند، مانند انواع جنریک. بیشتر مردم از نام `'a` برای اولین lifetime annotation استفاده می‌کنند. ما lifetime parameter annotationها را after `&` reference قرار می‌دهیم و از space برای جدا کردن annotation از type reference استفاده می‌کنیم.
+سینتکس مشخص کردن lifetime یه کم غیرمعموله: اسم پارامترهای lifetime باید با یه آپاستروف (`'`) شروع بشه و معمولاً همه‌ش حروف کوچیک و خیلی کوتاهه، مثل نوع‌های generic. بیشتر آدم‌ها برای اولین lifetime از اسم `'a` استفاده می‌کنن. پارامتر lifetime رو بعد از `&` reference می‌ذاریم و با یه فاصله اون رو از نوع reference جدا می‌کنیم.
 
-در اینجا چند مثال—reference به `i32` بدون lifetime parameter، reference به `i32` که lifetime parameter به نام `'a` دارد و mutable reference به `i32` که نیز lifetime `'a` دارد:
+این‌ها چندتا مثالن: یه reference به یه `i32` بدون پارامتر lifetime، یه reference به یه `i32` که یه پارامتر lifetime به اسم `'a` داره، و یه reference mutable به یه `i32` که اون هم lifetime `'a` رو داره:
 
 ```rust,ignore
 &i32        // a reference
@@ -113,20 +113,20 @@ annotationهای طول عمر syntax کمی unusual دارند: نام‌های
 &'a mut i32 // a mutable reference with an explicit lifetime
 ```
 
-یک lifetime annotation به‌تنهایی چندان معنی ندارد، زیرا annotationها meant to به راست بگویند چگونه generic lifetime parameterهای چند reference به یکدیگر مرتبط‌اند. بیایید بررسی کنیم چگونه lifetime annotationها در context تابع `longest` به یکدیگر مرتبط‌اند.
+مشخص کردن یه lifetime به‌تنهایی معنی زیادی نداره، چون قراره به راست بگه پارامترهای lifetime generic چندتا reference چه رابطه‌ای با هم دارن. بیاید توی تابع `longest` ببینیم این‌ها چه رابطه‌ای با هم دارن.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-function-signatures"></a>
 
 <span id="in-function-signatures"></span>
-### در signatureهای تابع
+### توی امضای تابع‌ها
 
-برای استفاده از lifetime annotationها در signatureهای تابع، باید generic lifetime parameterها را inside angle bracketها بین نام تابع و parameter list اعلان کنیم، دقیقاً مانند آنچه برای generic type parameterها انجام دادیم.
+برای مشخص کردن lifetime توی امضای تابع‌ها، باید پارامترهای lifetime generic رو داخل `<>` بین اسم تابع و لیست پارامترها اعلان کنیم، درست مثل کاری که با پارامترهای نوع generic کردیم.
 
-می‌خواهیم signature constraint زیر را بیان کند: reference برگشتی تا زمانی که هر دو پارامتر valid هستند valid خواهد بود. این relationship بین lifetimeهای پارامترها و return value است. lifetime را `'a` نام‌گذاری می‌کنیم و سپس آن را به هر reference اضافه می‌کنیم، همان‌طور که در list 10-21 نشان داده شده.
+می‌خوایم امضا این محدودیت رو بیان کنه: referenceای که برمی‌گرده تا وقتی معتبره که هر دو پارامتر معتبر باشن. این رابطهٔ بین lifetime پارامترها و مقدار برگشتیه. اسم lifetime رو `'a` می‌ذاریم و بعد به هر reference اضافه‌ش می‌کنیم، همون‌طور که توی لیست 10-21 می‌بینید.
 
-<Listing number="10-21" file-name="src/main.rs" caption="تعریف `longest` که مشخص می‌کند تمام referenceها در signature باید lifetime یکسان `'a` داشته باشند">
+<Listing number="10-21" file-name="src/main.rs" caption="تعریف تابع `longest` که مشخص می‌کنه همهٔ referenceهای توی امضا باید lifetime یکسان `'a` داشته باشن">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-21/src/main.rs:here}}
@@ -134,17 +134,17 @@ annotationهای طول عمر syntax کمی unusual دارند: نام‌های
 
 </Listing>
 
-این کد باید کامپایل شود و وقتی با تابع `main` list 10-19 استفاده شود نتیجهٔ مورد نظر را تولید کند.
+این کد باید کامپایل بشه و وقتی با تابع `main` لیست 10-19 استفاده بشه، نتیجه‌ای رو که می‌خوایم بده.
 
-signature تابع اکنون به راست می‌گوید برای lifetimeی به نام `'a`، تابع دو پارامتر می‌گیرد که هر دو string sliceهایی هستند که حداقل به اندازهٔ lifetime `'a` عمر می‌کنند. signature تابع همچنین به راست می‌گوید string slice برگشتی از تابع حداقل به اندازهٔ lifetime `'a` عمر خواهد کرد. در practice، به این معنی است که lifetime reference برگشتی توسط تابع `longest` برابر smaller از lifetimeهای مقادیری است که آرگومان‌های تابع به آن‌ها اشاره می‌کنند. این relationshipها همان چیزی است که می‌خواهیم راست هنگام تحلیل این کد استفاده کند.
+حالا امضای تابع به راست می‌گه که برای یه lifetime `'a`، تابع دو تا پارامتر می‌گیره که هر دو string slice هستن و حداقل به اندازهٔ lifetime `'a` عمر می‌کنن. امضا این رو هم به راست می‌گه که string sliceای که از تابع برمی‌گرده حداقل به اندازهٔ lifetime `'a` عمر می‌کنه. در عمل یعنی lifetime referenceای که تابع `longest` برمی‌گردونه برابر با کوتاه‌ترین lifetime بین مقدارهاییه که آرگومان‌های تابع بهشون اشاره می‌کنن. این رابطه‌ها همون چیزیه که می‌خوایم راست موقع تحلیل این کد ازش استفاده کنه.
 
-به یاد داشته باشید، وقتی lifetime parameterها را در این signature تابع مشخص می‌کنیم، lifetime هیچ مقدار پاس‌داده‌شده یا برگشتی را تغییر نمی‌دهیم. در عوض، مشخص می‌کنیم borrow checker باید هر مقداری را که این constraintها را رعایت نمی‌کند reject کند. توجه کنید تابع `longest` نیازی ندارد exactly بداند `x` و `y` چقدر عمر می‌کنند، تنها اینکه scopeای می‌تواند برای `'a` substitute شود که این signature را satisfy می‌کند.
+یادتون باشه وقتی توی امضای این تابع پارامترهای lifetime رو مشخص می‌کنیم، lifetime هیچ مقداری رو که داده می‌شه یا برمی‌گرده عوض نمی‌کنیم. فقط مشخص می‌کنیم که borrow checker باید هر مقداری رو که این محدودیت‌ها رو رعایت نمی‌کنه رد کنه. دقت کنید که تابع `longest` لازم نیست دقیقاً بدونه `x` و `y` چقدر عمر می‌کنن، فقط اینکه یه scope هست که می‌شه جای `'a` گذاشت و این امضا رو برآورده کنه.
 
-وقتی referenceهای concrete را به `longest` پاس می‌دهیم، concrete lifetimeی که برای `'a` substitute می‌شود بخشی از scope `x` است که با scope `y` overlap دارد. به عبارت دیگر، generic lifetime `'a` concrete lifetimeای خواهد گرفت که برابر smaller از lifetimeهای `x` و `y` است. چون reference برگشتی را با همان lifetime parameter `'a` annotate کرده‌ایم، reference برگشتی نیز به اندازهٔ smaller از lifetimeهای `x` و `y` valid خواهد بود.
+وقتی referenceهای مشخص رو به `longest` می‌دیم، lifetime مشخصی که جای `'a` می‌شینه، بخشی از scope `x` هست که با scope `y` هم‌پوشانی داره. به عبارت دیگه، lifetime generic `'a` همون lifetime مشخصی رو می‌گیره که برابر با کوتاه‌تره از بین lifetimeهای `x` و `y` هست. چون reference برگشتی رو با همون پارامتر lifetime `'a` مشخص کردیم، reference برگشتی هم به اندازهٔ کوتاه‌تره از بین lifetimeهای `x` و `y` معتبره.
 
-بیایید نگاه کنیم چگونه lifetime annotationها تابع `longest` را با پاس دادن referenceهایی که concrete lifetimeهای متفاوت دارند محدود می‌کنند. list 10-22 مثال ساده‌ای است.
+بیاید ببینیم مشخص کردن lifetime چطور تابع `longest` رو محدود می‌کنه؛ با دادن referenceهایی که lifetimeهای مشخص متفاوتی دارن. لیست 10-22 یه مثال ساده‌ست.
 
-<Listing number="10-22" file-name="src/main.rs" caption="استفاده از `longest` با referenceهایی به مقادیر `String` که concrete lifetimeهای متفاوت دارند">
+<Listing number="10-22" file-name="src/main.rs" caption="استفاده از تابع `longest` با referenceهایی به مقدارهای `String` که lifetimeهای مشخص متفاوتی دارن">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-22/src/main.rs:here}}
@@ -152,11 +152,11 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-در این مثال، `string1` تا پایان scope بیرونی valid است، `string2` تا پایان scope داخلی valid است و `result` به چیزی اشاره می‌کند که تا پایان scope داخلی valid است. این کد را اجرا کنید و خواهید دید borrow checker آن را approve می‌کند؛ کامپایل می‌شود و `The longest string is long string is long` را چاپ می‌کند.
+توی این مثال `string1` تا آخر scope بیرونی معتبره، `string2` تا آخر scope داخلی معتبره و `result` به چیزی اشاره می‌کنه که تا آخر scope داخلی معتبره. این کد رو اجرا کنید و می‌بینید که borrow checker قبولش می‌کنه؛ کامپایل می‌شه و `The longest string is long string is long` رو چاپ می‌کنه.
 
-در ادامه، مثالی را امتحان می‌کنیم که نشان می‌دهد lifetime reference در `result` باید smaller lifetime از دو آرگومان باشد. declaration متغیر `result` را به خارج از scope داخلی منتقل می‌کنیم اما assignment مقدار به متغیر `result` را داخل scope با `string2` باقی می‌گذاریم. سپس `println!` که از `result` استفاده می‌کند را به خارج از scope داخلی، پس از پایان scope داخلی، منتقل می‌کنیم. کد list 10-23 کامپایل نمی‌شود.
+حالا یه مثال رو امتحان کنیم که نشون می‌ده lifetime reference داخل `result` باید کوتاه‌ترین lifetime بین دو تا آرگومان باشه. اعلان متغیر `result` رو می‌بریم بیرون scope داخلی، ولی مقدار دادن به متغیر `result` رو داخل scope کنار `string2` می‌ذاریم بمونه. بعد `println!`ای رو که از `result` استفاده می‌کنه می‌بریم بیرون scope داخلی، بعد از اینکه scope داخلی تموم شده. کد لیست 10-23 کامپایل نمی‌شه.
 
-<Listing number="10-23" file-name="src/main.rs" caption="تلاش برای استفاده از `result` پس از خروج `string2` از scope">
+<Listing number="10-23" file-name="src/main.rs" caption="تلاش برای استفاده از `result` بعد از اینکه `string2` از scope خارج شده">
 
 ```rust,ignore,does_not_compile
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/src/main.rs:here}}
@@ -164,26 +164,26 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-وقتی تلاش می‌کنیم این کد را کامپایل کنیم، این خطا را می‌گیریم:
+وقتی سعی می‌کنیم این کد رو کامپایل کنیم، این خطا رو می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-23/output.txt}}
 ```
 
-خطا نشان می‌دهد که برای `result` valid بودن برای statement `println!`، `string2` باید تا پایان scope بیرونی valid باشد. راست این را می‌داند زیرا lifetime پارامترهای تابع و return value را با همان lifetime parameter `'a` annotate کرده‌ایم.
+خطا نشون می‌ده که برای اینکه `result` برای دستور `println!` معتبر باشه، `string2` باید تا آخر scope بیرونی معتبر می‌بود. راست این رو می‌دونه چون lifetime پارامترها و مقدار برگشتی تابع رو با همون پارامتر lifetime `'a` مشخص کردیم.
 
-به‌عنوان انسان، می‌توانیم این کد را نگاه کنیم و ببینیم `string1` longer از `string2` است و بنابراین `result` reference به `string1` خواهد داشت. چون `string1` هنوز از scope خارج نشده، reference به `string1` همچنان برای statement `println!` valid خواهد بود. با این حال، کامپایلر این را نمی‌بیند. ما به راست گفته‌ایم که lifetime reference برگشتی توسط تابع `longest` برابر smaller از lifetimeهای referenceهای پاس‌داده‌شده است. بنابراین borrow checker کد list 10-23 را به‌عنوان possibly داشتن reference نامعتبر reject می‌کند.
+ما آدم‌ها می‌تونیم به این کد نگاه کنیم و ببینیم `string1` بلندتر از `string2` هست، پس `result` یه reference به `string1` داره. چون `string1` هنوز از scope خارج نشده، reference به `string1` برای دستور `println!` هنوز معتبره. ولی کامپایلر نمی‌تونه ببینه که reference توی این حالت معتبره. ما به راست گفتیم که lifetime referenceای که تابع `longest` برمی‌گردونه برابر با کوتاه‌ترین lifetime بین referenceهاییه که بهش داده می‌شه. برای همین borrow checker کد لیست 10-23 رو رد می‌کنه، چون ممکنه یه reference نامعتبر داشته باشه.
 
-بیشتر experimentها را طراحی کنید که مقادیر و lifetimeهای referenceهای پاس‌داده‌شده به تابع `longest` و نحوهٔ استفاده از reference برگشتی را vary می‌کنند. hypothesis بسازید دربارهٔ اینکه آیا experimentهای شما borrow checker را pass می‌کنند یا نه پیش از کامپایل؛ سپس بررسی کنید آیا حق با شما بود!
+سعی کنید آزمایش‌های بیشتری طراحی کنید که مقدارها و lifetime referenceهایی که به تابع `longest` می‌دید و نحوهٔ استفاده از reference برگشتی رو تغییر می‌دن. قبل از کامپایل حدس بزنید که آزمایشتون از borrow checker رد می‌شه یا نه؛ بعد ببینید درست حدس زدید یا نه!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="thinking-in-terms-of-lifetimes"></a>
 
 <span id="relationships"></span>
-### relationshipها
+### رابطه‌ها
 
-شیوهٔ مشخص کردن lifetime parameterها بستگی به آنچه تابع شما انجام می‌دهد دارد. برای مثال، اگر implementation تابع `longest` را تغییر دهیم تا همیشه اولین پارامتر را به جای longest string slice برگرداند، نیازی نداشتیم lifetime را روی پارامتر `y` مشخص کنیم. کد زیر کامپایل می‌شود:
+اینکه چطور باید پارامترهای lifetime رو مشخص کنید بستگی داره به اینکه تابعتون چی کار می‌کنه. مثلاً اگه پیاده‌سازی تابع `longest` رو طوری تغییر می‌دادیم که به‌جای بلندترین string slice همیشه پارامتر اول رو برگردونه، لازم نبود روی پارامتر `y` lifetime مشخص کنیم. کد زیر کامپایل می‌شه:
 
 <Listing file-name="src/main.rs">
 
@@ -193,9 +193,9 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-ما lifetime parameter `'a` را برای پارامتر `x` و return type مشخص کرده‌ایم، اما نه برای پارامتر `y`، زیرا lifetime `y` هیچ relationship با lifetime `x` یا return value ندارد.
+پارامتر lifetime `'a` رو برای پارامتر `x` و نوع برگشتی مشخص کردیم، ولی برای پارامتر `y` نه، چون lifetime `y` هیچ رابطه‌ای با lifetime `x` یا مقدار برگشتی نداره.
 
-وقتی referenceای را از تابع برمی‌گردانید، lifetime parameter برای return type باید با lifetime parameter یکی از پارامترها match کند. اگر reference برگشتی به هیچ‌یک از پارامترها اشاره نمی‌کند، باید به مقداری اشاره کند که درون این تابع ایجاد شده. با این حال، این dangling reference خواهد بود زیرا مقدار در پایان تابع از scope خارج می‌شود. این attempted implementation تابع `longest` که کامپایل نمی‌شود را در نظر بگیرید:
+وقتی از یه تابع یه reference برمی‌گردونید، پارامتر lifetime نوع برگشتی باید با پارامتر lifetime یکی از پارامترها یکی باشه. اگه reference برگشتی به هیچ‌کدوم از پارامترها اشاره _نکنه_، باید به مقداری اشاره کنه که داخل همین تابع ساخته شده. ولی این می‌شه یه dangling reference، چون اون مقدار آخر تابع از scope خارج می‌شه. این تلاش برای پیاده‌سازی تابع `longest` رو ببینید که کامپایل نمی‌شه:
 
 <Listing file-name="src/main.rs">
 
@@ -205,26 +205,26 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-در اینجا، حتی اگر lifetime parameter `'a` را برای return type مشخص کرده‌ایم، این implementation به دلیل اینکه return value lifetime به lifetime پارامترها به هیچ وجه مرتبط نیست کامپایل نمی‌شود. این پیام خطایی است که می‌گیریم:
+اینجا با اینکه برای نوع برگشتی پارامتر lifetime `'a` رو مشخص کردیم، این پیاده‌سازی کامپایل نمی‌شه، چون lifetime مقدار برگشتی هیچ ربطی به lifetime پارامترها نداره. این پیام خطاییه که می‌گیریم:
 
 ```console
 {{#include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-09-unrelated-lifetime/output.txt}}
 ```
 
-مشکل این است که `result` در پایان تابع `longest` از scope خارج می‌شود و پاک‌سازی می‌شود. ما همچنین تلاش می‌کنیم reference به `result` را از تابع برگردانیم. هیچ راهی برای مشخص کردن lifetime parameterهایی که dangling reference را تغییر دهند وجود ندارد و راست اجازهٔ ایجاد dangling reference را نمی‌دهد. در این مورد، بهترین fix برگرداندن owned data type به جای reference خواهد بود تا تابع فراخواننده responsibility پاک‌سازی مقدار را بر عهده بگیرد.
+مشکل اینه که `result` آخر تابع `longest` از scope خارج و پاک می‌شه. ما هم داریم سعی می‌کنیم یه reference به `result` رو از تابع برگردونیم. هیچ جوری نمی‌تونیم پارامترهای lifetime رو طوری مشخص کنیم که این dangling reference درست بشه، و راست هم اجازه نمی‌ده dangling reference بسازیم. توی این حالت بهترین راه‌حل اینه که به‌جای reference یه نوع دادهٔ owned برگردونیم تا تابع فراخواننده مسئول پاک کردن مقدار باشه.
 
-در نهایت، syntax طول عمر دربارهٔ اتصال lifetimeهای پارامترها و return valueهای توابع است. وقتی متصل شدند، راست اطلاعات کافی برای اجازه دادن به عملیات memory-safe و رد کردن عملیاتی که dangling pointer ایجاد می‌کند یا به نحو دیگری memory safety را نقض می‌کند دارد.
+در نهایت، سینتکس lifetime دربارهٔ وصل کردن lifetime پارامترهای مختلف و مقدارهای برگشتی تابع‌ها به همه. وقتی به هم وصل شدن، راست اطلاعات کافی داره تا عملیات امن از نظر حافظه رو اجازه بده و جلوی عملیاتی رو بگیره که اشاره‌گر آویزون می‌سازن یا به شکل دیگه‌ای امنیت حافظه رو نقض می‌کنن.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-struct-definitions"></a>
 
 <span id="in-struct-definitions"></span>
-### در تعاریف struct
+### توی تعریف Structها
 
-تا اینجا، structهایی که تعریف کرده‌ایم همگی انواع owned را نگه می‌دارند. می‌توانیم structها را تعریف کنیم تا referenceها را نگه‌دارند، اما در آن مورد، باید lifetime annotation را روی هر reference در تعریف struct اضافه کنیم. list 10-24 structی به نام `ImportantExcerpt` دارد که string slice را نگه می‌دارد.
+تا اینجا، structهایی که تعریف کردیم همه نوع‌های owned نگه می‌داشتن. می‌تونیم structهایی تعریف کنیم که reference نگه دارن، ولی اون‌وقت باید روی هر reference توی تعریف struct یه lifetime مشخص کنیم. لیست 10-24 یه struct به اسم `ImportantExcerpt` داره که یه string slice نگه می‌داره.
 
-<Listing number="10-24" file-name="src/main.rs" caption="struct که reference را نگه می‌دارد و نیاز به lifetime annotation دارد">
+<Listing number="10-24" file-name="src/main.rs" caption="یه struct که reference نگه می‌داره و باید lifetime رو مشخص کنه">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-24/src/main.rs}}
@@ -232,16 +232,15 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-این struct یک field به نام `part` دارد که string slice را نگه می‌دارد که reference است. مانند انواع دادهٔ جنریک، نام generic lifetime parameter را داخل angle bracketها after نام struct اعلان می‌کنیم تا بتوانیم از lifetime parameter در بدنهٔ تعریف struct استفاده کنیم. این annotation به این معنی است که نمونهٔ `ImportantExcerpt` نمی‌تواند بیشتر از referenceای که در field `part` خود نگه می‌دارد عمر کند.
+این struct یه field به اسم `part` داره که یه string slice نگه می‌داره، یعنی یه reference. مثل نوع‌های دادهٔ generic، اسم پارامتر lifetime generic رو بعد از اسم struct داخل `<>` اعلان می‌کنیم تا بتونیم توی بدنهٔ تعریف struct ازش استفاده کنیم. این یعنی یه نمونه از `ImportantExcerpt` نمی‌تونه بیشتر از referenceای که توی field `part`ش نگه می‌داره عمر کنه.
 
-تابع `main` در اینجا نمونهٔ `ImportantExcerpt` ایجاد می‌کند که reference به اولین جملهٔ `String` متعلق به متغیر `novel` را نگه می‌دارد. دادهٔ در `novel` پیش از ایجاد نمونهٔ `ImportantExcerpt` وجود دارد. علاوه بر این، `novel` تا بعد از خروج `ImportantExcerpt` از scope خارج نمی‌شود، بنابراین reference در نمونهٔ `ImportantExcerpt` valid است.
+تابع `main` اینجا یه نمونه از struct `ImportantExcerpt` می‌سازه که یه reference به جملهٔ اول `String`ی که متغیر `novel` مالکشه نگه می‌داره. دادهٔ `novel` قبل از ساخته شدن نمونهٔ `ImportantExcerpt` وجود داره. علاوه بر این، `novel` تا بعد از خارج شدن `ImportantExcerpt` از scope، از scope خارج نمی‌شه، پس reference داخل نمونهٔ `ImportantExcerpt` معتبره.
 
-<span id="lifetime-elision"></span>
 ### Lifetime Elision
 
-یاد گرفته‌اید که هر reference طول عمری دارد و باید lifetime parameterها را برای توابع یا structهایی که از referenceها استفاده می‌کنند مشخص کنید. با این حال، تابعی در list 4-9 داشتیم که بدون lifetime annotation کامپایل شد، همان‌طور که دوباره در list 10-25 نشان داده شده.
+یاد گرفتید که هر reference یه lifetime داره و برای تابع‌ها یا structهایی که از reference استفاده می‌کنن باید پارامتر lifetime مشخص کنید. ولی توی لیست 4-9 تابعی داشتیم که توی لیست 10-25 دوباره می‌بینید و بدون مشخص کردن lifetime کامپایل شد.
 
-<Listing number="10-25" file-name="src/lib.rs" caption="تابعی که در list 4-9 تعریف کردیم و بدون lifetime annotation کامپایل شد، حتی اگر پارامتر و return type reference باشند">
+<Listing number="10-25" file-name="src/lib.rs" caption="تابعی که توی لیست 4-9 تعریف کردیم و با اینکه پارامتر و نوع برگشتیش reference هستن، بدون مشخص کردن lifetime کامپایل شد">
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/listing-10-25/src/main.rs:here}}
@@ -249,130 +248,130 @@ signature تابع اکنون به راست می‌گوید برای lifetimeی 
 
 </Listing>
 
-دلیل اینکه این تابع بدون lifetime annotation کامپایل می‌شود تاریخی است: در نسخه‌های اولیه (pre-1.0) راست، این کد کامپایل نمی‌شد، زیرا هر reference نیاز به explicit lifetime داشت. در آن زمان، signature تابع به این شکل نوشته می‌شد:
+دلیل اینکه این تابع بدون مشخص کردن lifetime کامپایل می‌شه تاریخیه: توی نسخه‌های اولیهٔ راست (قبل از 1.0)، این کد کامپایل نمی‌شد، چون هر reference به یه lifetime صریح نیاز داشت. اون موقع امضای تابع این‌طوری نوشته می‌شد:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-پس از نوشتن بسیار کد راست، تیم راست بیافتند که برنامه‌نویسان راست annotationهای lifetime یکسان را بارها و بارها در situationهای خاص وارد می‌کردند. این situationها predictable بودند و از چند pattern deterministic پیروی می‌کردند. توسعه‌دهندگان این patternها را در کد کامپایلر برنامه‌نویسی کردند تا borrow checker بتواند lifetimeها را در این situationها infer کند و نیاز به annotationهای explicit نباشد.
+بعد از نوشتن کلی کد راست، تیم راست دید که برنامه‌نویس‌های راست توی موقعیت‌های خاصی بارها و بارها همون lifetimeها رو می‌نویسن. این موقعیت‌ها قابل پیش‌بینی بودن و از چندتا الگوی قطعی پیروی می‌کردن. توسعه‌دهنده‌ها این الگوها رو توی کد کامپایلر گذاشتن تا borrow checker بتونه توی این موقعیت‌ها lifetimeها رو استنباط کنه و نیازی به نوشتن صریحشون نباشه.
 
-این بخش از تاریخ راست relevant است زیرا ممکن است patternهای deterministic بیشتری emerge شوند و به کامپایلر اضافه شوند. در آینده، حتی annotationهای lifetime کمتری ممکن است required باشند.
+این بخش از تاریخ راست مهمه، چون ممکنه الگوهای قطعی بیشتری پیدا بشن و به کامپایلر اضافه بشن. شاید در آینده لازم باشه حتی lifetimeهای کمتری رو بنویسیم.
 
-patternهای برنامه‌نویسی‌شده در analysis راست referenceها _lifetime elision ruleها_ نامیده می‌شوند. این‌ها ruleهایی برای برنامه‌نویسان برای پیروی نیستند؛ آن‌ها مجموعه‌ای از caseهای خاص هستند که کامپایلر در نظر می‌گیرد و اگر کد شما با این caseها match شود، نیازی به نوشتن lifetimeها به‌طور explicit ندارید.
+به الگوهایی که توی تحلیل راست از referenceها گذاشته شدن می‌گن _lifetime elision rules_ (قاعده‌های حذف lifetime). این‌ها قاعده‌هایی نیستن که برنامه‌نویس‌ها باید رعایت کنن؛ مجموعه‌ای از موارد خاصن که کامپایلر در نظر می‌گیره و اگه کدتون با این موارد جور باشه، لازم نیست lifetimeها رو صریح بنویسید.
 
-ruleهای elision inference کامل فراهم نمی‌کنند. اگر پس از اعمال ruleها توسط راست همچنان ambiguity دربارهٔ lifetime referenceها وجود داشته باشد، کامپایلر lifetime باقی‌ماندهٔ referenceها را حدس نمی‌زند. به جای حدس، کامپایلر خطایی می‌دهد که می‌توانید با افزودن lifetime annotationها resolve کنید.
+قاعده‌های elision استنباط کامل انجام نمی‌دن. اگه بعد از اینکه راست این قاعده‌ها رو اعمال کرد، هنوز معلوم نباشه referenceها چه lifetimeای دارن، کامپایلر حدس نمی‌زنه lifetime بقیهٔ referenceها چی باید باشه. به‌جای حدس زدن، یه خطا می‌ده که می‌تونید با مشخص کردن lifetimeها رفعش کنید.
 
-lifetimeها روی پارامترهای تابع یا متد _input lifetime_ نامیده می‌شوند و lifetimeها روی return valueها _output lifetime_ نامیده می‌شوند.
+به lifetimeهای روی پارامترهای تابع یا متد می‌گن _input lifetime_ (lifetime ورودی) و به lifetimeهای روی مقدارهای برگشتی می‌گن _output lifetime_ (lifetime خروجی).
 
-کامپایلر از سه rule برای figure out کردن lifetimeهای referenceها وقتی annotationهای explicit وجود ندارد استفاده می‌کند. rule اول به input lifetimeها اعمال می‌شود و rule دوم و سوم به output lifetimeها. اگر کامپایلر به پایان سه rule برسد و همچنان referenceهایی باشند که نتواند lifetime آن‌ها را figure out کند، کامپایلر با خطا متوقف می‌شود. این ruleها به تعریف‌های `fn` و همچنین بلوک‌های `impl` اعمال می‌شوند.
+وقتی lifetimeها صریح مشخص نشده باشن، کامپایلر با سه تا قاعده lifetime referenceها رو پیدا می‌کنه. قاعدهٔ اول برای lifetimeهای ورودیه و قاعدهٔ دوم و سوم برای lifetimeهای خروجی. اگه کامپایلر به آخر این سه تا قاعده برسه و هنوز referenceهایی باشن که نتونه lifetimeشون رو پیدا کنه، با یه خطا متوقف می‌شه. این قاعده‌ها هم برای تعریف‌های `fn` و هم برای بلوک‌های `impl` اعمال می‌شن.
 
-rule اول این است که کامپایلر lifetime parameter را به هر پارامتری که reference است assign می‌کند. به عبارت دیگر، تابعی با یک پارامتر یک lifetime parameter می‌گیرد: `fn foo<'a>(x: &'a i32)`؛ تابعی با دو پارامتر دو lifetime parameter جداگانه می‌گیرد: `fn foo<'a, 'b>(x: &'a i32, y: &'b i32)`؛ و همین‌طور.
+قاعدهٔ اول اینه که کامپایلر به هر پارامتری که reference هست یه پارامتر lifetime می‌ده. به عبارت دیگه، تابعی با یه پارامتر، یه پارامتر lifetime می‌گیره: `fn foo<'a>(x: &'a i32)`؛ تابعی با دو تا پارامتر، دو تا پارامتر lifetime جدا می‌گیره: `fn foo<'a, 'b>(x: &'a i32, y: &'b i32)`؛ و همین‌طور تا آخر.
 
-rule دوم این است که اگر exactly یک input lifetime parameter وجود داشته باشد، آن lifetime به تمام output lifetime parameterها assign می‌شود: `fn foo<'a>(x: &'a i32) -> &'a i32`.
+قاعدهٔ دوم اینه که اگه دقیقاً یه پارامتر lifetime ورودی باشه، همون lifetime به همهٔ پارامترهای lifetime خروجی داده می‌شه: `fn foo<'a>(x: &'a i32) -> &'a i32`.
 
-rule سوم این است که اگر چند input lifetime parameter وجود داشته باشد، اما یکی از آن‌ها `&self` یا `&mut self` باشد چون این متد است، lifetime `self` به تمام output lifetime parameterها assign می‌شود. این rule سوم متد‌ها را بسیار خواناتر و نوشتنشان را آسان‌تر می‌کند زیرا symbolهای کمتری necessary هستند.
+قاعدهٔ سوم اینه که اگه چندتا پارامتر lifetime ورودی باشه، ولی یکیشون `&self` یا `&mut self` باشه (چون این یه متده)، lifetime `self` به همهٔ پارامترهای lifetime خروجی داده می‌شه. این قاعدهٔ سوم خوندن و نوشتن متدها رو خیلی راحت‌تر می‌کنه، چون نمادهای کمتری لازمه.
 
-بیایید pretend کنیم کامپایلر هستیم. این ruleها را برای figure out کردن lifetimeهای referenceها در signature تابع `first_word` در list 10-25 اعمال می‌کنیم. signature بدون هیچ lifetime مرتبط با referenceها شروع می‌شود:
+بیاید فرض کنیم کامپایلر خودمونیم. این قاعده‌ها رو اعمال می‌کنیم تا lifetime referenceهای توی امضای تابع `first_word` لیست 10-25 رو پیدا کنیم. امضا اولش هیچ lifetimeای برای referenceها نداره:
 
 ```rust,ignore
 fn first_word(s: &str) -> &str {
 ```
 
-سپس کامپایلر rule اول را اعمال می‌کند که مشخص می‌کند هر پارامتر lifetime خود را می‌گیرد. ما آن را معمولاً `'a` می‌نامیم، بنابراین اکنون signature به این شکل است:
+بعد کامپایلر قاعدهٔ اول رو اعمال می‌کنه که می‌گه هر پارامتر lifetime خودش رو می‌گیره. مثل همیشه اسمش رو `'a` می‌ذاریم، پس حالا امضا این شکلیه:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &str {
 ```
 
-rule دوم اعمال می‌شود زیرا exactly یک input lifetime وجود دارد. rule دوم مشخص می‌کند که lifetime یک پارامتر input به output lifetime assign می‌شود، بنابراین signature اکنون به این شکل است:
+قاعدهٔ دوم اعمال می‌شه، چون دقیقاً یه lifetime ورودی هست. قاعدهٔ دوم می‌گه lifetime همون یه پارامتر ورودی به lifetime خروجی داده می‌شه، پس حالا امضا این شکلیه:
 
 ```rust,ignore
 fn first_word<'a>(s: &'a str) -> &'a str {
 ```
 
-حال تمام referenceها در این signature تابع lifetime دارند و کامپایلر می‌تواند analysis خود را بدون نیاز به برنامه‌نویس برای annotate کردن lifetimeها در این signature تابع ادامه دهد.
+حالا همهٔ referenceهای امضای این تابع lifetime دارن و کامپایلر می‌تونه تحلیلش رو ادامه بده، بدون اینکه برنامه‌نویس لازم باشه lifetimeهای توی امضای این تابع رو مشخص کنه.
 
-بیایید به مثال دیگری نگاه کنیم، این بار با استفاده از تابع `longest` که هنگام شروع کار با آن در list 10-20 هیچ lifetime parameter نداشت:
+بیاید یه مثال دیگه ببینیم، این بار با تابع `longest` که وقتی توی لیست 10-20 کار باهاش رو شروع کردیم هیچ پارامتر lifetimeای نداشت:
 
 ```rust,ignore
 fn longest(x: &str, y: &str) -> &str {
 ```
 
-rule اول را اعمال می‌کنیم: هر پارامتر lifetime خود را می‌گیرد. این بار دو پارامتر به جای یکی داریم، بنابراین دو lifetime داریم:
+بیاید قاعدهٔ اول رو اعمال کنیم: هر پارامتر lifetime خودش رو می‌گیره. این بار به‌جای یه پارامتر دو تا داریم، پس دو تا lifetime داریم:
 
 ```rust,ignore
 fn longest<'a, 'b>(x: &'a str, y: &'b str) -> &str {
 ```
 
-می‌بینید که rule دوم اعمال نمی‌شود، زیرا بیش از یک input lifetime وجود دارد. rule سوم هم اعمال نمی‌شود، زیرا `longest` تابع است نه متد، بنابراین هیچ‌یک از پارامترها `self` نیستند. پس از کار با هر سه rule، همچنان نتوانسته‌ایم بفهمیم return type lifetime چیست. این دلیل خطایی است که هنگام تلاش برای کامپایل کد list 10-20 گرفتیم: کامپایلر ruleهای elision را طی کرد اما همچنان نتوانست تمام lifetimeهای referenceها در signature را figure out کند.
+می‌بینید که قاعدهٔ دوم اعمال نمی‌شه، چون بیشتر از یه lifetime ورودی هست. قاعدهٔ سوم هم اعمال نمی‌شه، چون `longest` تابعه نه متد، پس هیچ‌کدوم از پارامترها `self` نیستن. بعد از رد شدن از هر سه تا قاعده، هنوز نفهمیدیم lifetime نوع برگشتی چیه. برای همین موقع کامپایل کد لیست 10-20 خطا گرفتیم: کامپایلر قاعده‌های elision رو رد کرد، ولی باز هم نتونست lifetime همهٔ referenceهای توی امضا رو پیدا کنه.
 
-چون rule سوم واقعاً تنها در method signatureها اعمال می‌شود، lifetimeها را در آن context در ادامه بررسی می‌کنیم تا ببینیم چرا rule سوم به این معنی است که اغلب نیازی به annotate کردن lifetimeها در method signatureها نداریم.
+چون قاعدهٔ سوم در واقع فقط توی امضای متدها اعمال می‌شه، بعدش lifetimeها رو توی همون زمینه بررسی می‌کنیم تا ببینیم چرا قاعدهٔ سوم باعث می‌شه خیلی وقت‌ها لازم نباشه توی امضای متدها lifetime مشخص کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="lifetime-annotations-in-method-definitions"></a>
 
 <span id="in-method-definitions"></span>
-### در تعاریف متد
+### توی تعریف متدها
 
-وقتی متدها را روی struct با lifetimeها پیاده‌سازی می‌کنیم، از همان syntax generic type parameterها استفاده می‌کنیم، همان‌طور که در list 10-11 نشان داده شده. جایی که lifetime parameterها را اعلان و استفاده می‌کنیم بستگی به این دارد که آیا آن‌ها با fieldهای struct مرتبط‌اند یا با پارامترها و return valueهای متد.
+وقتی روی یه struct که lifetime داره متد پیاده‌سازی می‌کنیم، از همون سینتکس پارامترهای نوع generic استفاده می‌کنیم که توی لیست 10-11 دیدید. اینکه پارامترهای lifetime رو کجا اعلان و استفاده کنیم بستگی داره به اینکه به fieldهای struct مربوطن یا به پارامترها و مقدارهای برگشتی متد.
 
-نام‌های lifetime برای fieldهای struct همیشه باید after `impl` keyword اعلان شوند و سپس after نام struct استفاده شوند زیرا آن lifetimeها بخشی از type struct هستند.
+اسم lifetimeهای fieldهای struct همیشه باید بعد از کلیدواژهٔ `impl` اعلان بشه و بعد از اسم struct استفاده بشه، چون اون lifetimeها بخشی از نوع struct هستن.
 
-در method signatureها داخل بلوک `impl`، referenceها ممکن است به lifetime referenceهای در fieldهای struct tied باشند یا مستقل باشند. علاوه بر این، lifetime elision ruleها اغلب به این معنی هستند که lifetime annotationها در method signatureها necessary نیستند. بیایید چند مثال با استفاده از struct به نام `ImportantExcerpt` که در list 10-24 تعریف کردیم بررسی کنیم.
+توی امضای متدهای داخل بلوک `impl`، referenceها ممکنه به lifetime referenceهای fieldهای struct وابسته باشن یا مستقل باشن. علاوه بر این، قاعده‌های elision خیلی وقت‌ها باعث می‌شن مشخص کردن lifetime توی امضای متدها لازم نباشه. بیاید با struct `ImportantExcerpt` که توی لیست 10-24 تعریف کردیم چندتا مثال ببینیم.
 
-اول، متدی به نام `level` استفاده می‌کنیم که تنها پارامتر آن reference به `self` است و return value آن `i32` است که reference به هیچ چیز نیست:
+اول از یه متد به اسم `level` استفاده می‌کنیم که تنها پارامترش یه reference به `self` هست و مقدار برگشتیش یه `i32` هست که reference به چیزی نیست:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:1st}}
 ```
 
-lifetime parameter declaration after `impl` و استفادهٔ آن after نام type required است، اما به دلیل rule اول elision، نیازی به annotate کردن lifetime reference به `self` نداریم.
+اعلان پارامتر lifetime بعد از `impl` و استفاده ازش بعد از اسم نوع اجباریه، ولی به خاطر قاعدهٔ اول elision لازم نیست lifetime reference به `self` رو مشخص کنیم.
 
-در اینجا مثالی که rule سوم lifetime elision اعمال می‌شود:
+این یه مثاله که قاعدهٔ سوم elision توش اعمال می‌شه:
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-10-lifetimes-on-methods/src/main.rs:3rd}}
 ```
 
-دو input lifetime وجود دارد، بنابراین راست rule اول elision را اعمال می‌کند و به هر دو `&self` و `announcement` lifetime خود را می‌دهد. سپس، چون یکی از پارامترها `&self` است، return type lifetime `&self` را می‌گیرد و تمام lifetimeها accounted for شده‌اند.
+دو تا lifetime ورودی هست، پس راست قاعدهٔ اول elision رو اعمال می‌کنه و به `&self` و `announcement` هر کدوم lifetime خودشون رو می‌ده. بعد چون یکی از پارامترها `&self` هست، نوع برگشتی lifetime `&self` رو می‌گیره و تکلیف همهٔ lifetimeها مشخص می‌شه.
 
 <span id="the-static-lifetime"></span>
 ### Static Lifetime
 
-یک lifetime خاص که باید بحث کنیم `'static` است که denote می‌کند reference affected _می‌تواند_ برای entire duration برنامه عمر کند. تمام string literalها lifetime `'static` دارند که می‌توانیم به این شکل annotate کنیم:
+یه lifetime خاص که باید درباره‌ش حرف بزنیم `'static` هست که یعنی reference مربوطه _می‌تونه_ تا آخر برنامه عمر کنه. همهٔ string literalها lifetime `'static` رو دارن که می‌تونیم این‌طوری مشخصش کنیم:
 
 ```rust
 let s: &'static str = "I have a static lifetime.";
 ```
 
-متن این string directly در binary برنامه ذخیره می‌شود که همیشه available است. بنابراین، lifetime تمام string literalها `'static` است.
+متن این string مستقیم توی فایل binary برنامه ذخیره می‌شه که همیشه در دسترسه. برای همین lifetime همهٔ string literalها `'static` هست.
 
-ممکن است در پیام‌های خطا suggestionهایی برای استفاده از lifetime `'static` ببینید. اما پیش از مشخص کردن `'static` به‌عنوان lifetime برای reference، فکر کنید آیا reference شما actually entire lifetime برنامهٔ شما عمر می‌کند و آیا می‌خواهید این‌طور باشد. بیشتر وقت‌ها، پیام خطایی که lifetime `'static` را suggest می‌کند نتیجهٔ تلاش برای ایجاد dangling reference یا mismatch lifetimeهای available است. در چنین مواردی، solution fix کردن آن problemهاست، نه مشخص کردن lifetime `'static`.
+ممکنه توی پیام‌های خطا پیشنهادهایی ببینید که می‌گن از lifetime `'static` استفاده کنید. ولی قبل از اینکه `'static` رو به‌عنوان lifetime یه reference مشخص کنید، فکر کنید که referenceای که دارید واقعاً تا آخر برنامه‌تون عمر می‌کنه یا نه، و اصلاً می‌خواید این‌طور باشه یا نه. بیشتر وقت‌ها، پیام خطایی که lifetime `'static` رو پیشنهاد می‌ده به خاطر تلاش برای ساختن یه dangling reference یا جور نبودن lifetimeهای موجوده. توی این موارد راه‌حل درست کردن همون مشکل‌هاست، نه مشخص کردن lifetime `'static`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="generic-type-parameters-trait-bounds-and-lifetimes-together"></a>
 
 <span id="generic-type-parameters-trait-bounds-and-lifetimes"></span>
-## Generic Type Parameterها، Trait Boundها و طول عمرها با هم
+## پارامترهای نوع Generic، Trait Boundها و Lifetimeها کنار هم
 
-بیایید briefly syntax مشخص کردن generic type parameterها، trait boundها و lifetimeها را all in one function بررسی کنیم!
+بیاید یه نگاه کوتاه بندازیم به سینتکس مشخص کردن پارامترهای نوع generic، trait boundها و lifetimeها، همه توی یه تابع!
 
 ```rust
 {{#rustdoc_include ../listings/ch10-generic-types-traits-and-lifetimes/no-listing-11-generics-traits-and-lifetimes/src/main.rs:here}}
 ```
 
-این تابع `longest` از list 10-21 است که longer از دو string slice را برمی‌گرداند. اما حالا پارامتر اضافی به نام `ann` از نوع جنریک `T` دارد که می‌تواند با هر نوعی که صفت `Display` را پیاده‌سازی می‌کند پر شود همان‌طور که توسط `where` clause مشخص شده. این پارامتر اضافی با استفاده از `{}` چاپ می‌شود، که دلیل necessary بودن trait bound `Display` است. چون lifetimeها نوعی از جنریک هستند، اعلان lifetime parameter `'a` و type parameter جنریک `T` در یک list داخل angle bracketها after نام تابع می‌روند.
+این همون تابع `longest` لیست 10-21 هست که بلندترین string slice از بین دو تا رو برمی‌گردونه. ولی حالا یه پارامتر اضافه به اسم `ann` از نوع generic `T` داره که همون‌طور که بخش `where` مشخص کرده، می‌تونه با هر نوعی که trait `Display` رو پیاده‌سازی کرده پر بشه. این پارامتر اضافه با `{}` چاپ می‌شه و برای همین trait bound `Display` لازمه. چون lifetimeها هم یه جور generic هستن، اعلان پارامتر lifetime `'a` و پارامتر نوع generic `T` توی یه لیست داخل `<>` بعد از اسم تابع میان.
 
 <span id="summary"></span>
 ## خلاصه
 
-ما در این فصل بسیار پوشش دادیم! حال که دربارهٔ generic type parameterها، صفت‌ها و trait boundها و generic lifetime parameterها می‌دانید، آمادهٔ نوشتن کد بدون تکرار هستید که در situationهای بسیار متفاوت کار می‌کند. generic type parameterها به شما امکان می‌دهند کد را روی انواع متفاوت apply کنید. صفت‌ها و trait boundها تضمین می‌کنند که حتی اگر انواع جنریک باشند، behaviorی را که کد نیاز دارد خواهند داشت. یاد گرفتید چگونه از lifetime annotationها استفاده کنید تا این کد flexible هیچ dangling reference نداشته باشد. و تمام این analysis در compile time اتفاق می‌افتد که بر performance runtime تأثیر نمی‌گذارد!
+توی این فصل کلی چیز یاد گرفتیم! حالا که با پارامترهای نوع generic، traitها و trait boundها و پارامترهای lifetime generic آشنا شدید، آماده‌اید کدی بنویسید که تکرار نداشته باشه و توی موقعیت‌های مختلفی کار کنه. پارامترهای نوع generic بهتون اجازه می‌دن کد رو روی نوع‌های مختلف به کار ببرید. traitها و trait boundها مطمئن می‌کنن که با اینکه نوع‌ها generic هستن، رفتاری رو که کد لازم داره دارن. یاد گرفتید چطور با مشخص کردن lifetimeها مطمئن بشید که این کد انعطاف‌پذیر هیچ dangling referenceای نداره. و همهٔ این تحلیل‌ها موقع کامپایل انجام می‌شه و روی کارایی زمان اجرا تأثیری نداره!
 
-باور کنید یا نه، بسیار بیشتر برای یادگیری دربارهٔ موضوعاتی که در این فصل بحث کردیم وجود دارد: فصل ۱۸ trait objectها را که راه دیگری برای استفاده از صفت‌ها هستند بحث می‌کند. همچنین scenarioهای پیچیده‌تری با lifetime annotationها وجود دارند که تنها در scenarioهای بسیار پیشرفته نیاز خواهید داشت؛ برای آن‌ها باید [Rust Reference][reference] را بخوانید. اما در ادامه، یاد می‌گیرید چگونه در راست تست بنویسید تا مطمئن شوید کد شما به شکلی که باید کار می‌کند.
+باورتون بشه یا نه، هنوز کلی چیز دیگه دربارهٔ موضوع‌های این فصل برای یاد گرفتن هست: فصل ۱۸ دربارهٔ trait objectها حرف می‌زنه که یه راه دیگه برای استفاده از traitها هستن. حالت‌های پیچیده‌تری هم برای مشخص کردن lifetime هست که فقط توی موارد خیلی پیشرفته لازمتون می‌شه؛ برای اون‌ها باید [Rust Reference][reference] رو بخونید. ولی بعدش یاد می‌گیرید چطور توی راست تست بنویسید تا مطمئن بشید کدتون همون‌طور که باید کار می‌کنه.
 
 [references-and-borrowing]: ch04-02-references-and-borrowing.html#references-and-borrowing
 [string-slices-as-parameters]: ch04-03-slices.html#string-slices-as-parameters
-[reference]: ../reference/trait-bounds.html
+[reference]: https://doc.rust-lang.org/reference/trait-bounds.html

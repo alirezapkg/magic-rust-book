@@ -1,9 +1,9 @@
 <span id="defining-and-instantiating-structs"></span>
 ## تعریف و نمونه‌سازی Structها
 
-Structها شبیه tupleها هستند، که در بخش [«نوع Tuple»][tuples]<!-- ignore --> بحث شدند، در اینکه هر دو چندین مقدار مرتبط را نگه می‌دارند. مانند tupleها، بخش‌های یک struct می‌توانند انواع متفاوتی داشته باشند. برخلاف tupleها، در struct شما هر بخش داده را نام‌گذاری می‌کنید تا روشن باشد مقادیر چه معنایی دارند. افزودن این نام‌ها به این معنی است که structها از tupleها انعطاف‌پذیرترند: نیازی ندارید به ترتیب داده برای مشخص یا دسترسی به مقادیر یک نمونه تکیه کنید.
+structها شبیه tupleهایی هستن که توی بخش [«نوع Tuple»][tuples]<!-- ignore --> دیدیم، چون هر دو چندتا مقدار مرتبط رو نگه می‌دارن. مثل tupleها، بخش‌های یه struct هم می‌تونن نوع‌های مختلفی داشته باشن. ولی برخلاف tupleها، توی struct برای هر تیکهٔ داده اسم می‌ذارید تا معلوم باشه مقدارها چه معنی‌ای دارن. همین اسم‌ها باعث می‌شن structها از tupleها انعطاف‌پذیرتر باشن: برای مشخص کردن مقدارهای یه نمونه یا دسترسی بهشون، لازم نیست به ترتیب داده‌ها تکیه کنید.
 
-برای تعریف struct، کلیدواژهٔ `struct` را وارد می‌کنیم و کل struct را نام‌گذاری می‌کنیم. نام struct باید اهمیت بخش‌های داده‌ای که گروه‌بندی می‌شوند را توصیف کند. سپس، داخل آکولادها، نام‌ها و انواع بخش‌های داده را تعریف می‌کنیم که آن‌ها را _field_ می‌نامیم. برای مثال، list 5-1 structی را نشان می‌دهد که اطلاعات دربارهٔ حساب کاربری ذخیره می‌کند.
+برای تعریف یه struct، کلیدواژهٔ `struct` رو می‌نویسیم و برای کل struct یه اسم می‌ذاریم. اسم struct باید نشون بده تیکه‌های داده‌ای که کنار هم گذاشته شدن چه معنی‌ای دارن. بعد، داخل آکولادها، اسم و نوع تیکه‌های داده رو تعریف می‌کنیم که بهشون می‌گیم _field_. مثلاً لیست 5-1 یه struct رو نشون می‌ده که اطلاعات یه حساب کاربری رو ذخیره می‌کنه.
 
 <Listing number="5-1" file-name="src/main.rs" caption="تعریف struct `User`">
 
@@ -13,9 +13,9 @@ Structها شبیه tupleها هستند، که در بخش [«نوع Tuple»][t
 
 </Listing>
 
-برای استفاده struct پس از تعریف آن، _نمونه_ای از آن struct با مشخص کردن مقادیر مشخص برای هر field ایجاد می‌کنیم. نمونه را با بیان نام struct و سپس افزودن آکولادهای حاوی جفت‌های _`key: value`_ ایجاد می‌کنیم که keyها نام fieldها و valueها داده‌ای هستند که می‌خواهیم در آن fieldها ذخیره کنیم. نیازی نیست fieldها را به همان ترتیبی که در struct اعلان کردیم مشخص کنیم. به عبارت دیگر، تعریف struct مانند template کلی برای نوع است و نمونه‌ها آن template را با دادهٔ خاص پر می‌کنند تا مقادیری از نوع بسازند. برای مثال، می‌توانیم کاربر خاصی را همان‌طور که در list 5-2 نشان داده شده اعلان کنیم.
+برای استفاده از struct بعد از تعریفش، یه _نمونه_ ازش می‌سازیم و برای هر field یه مقدار مشخص تعیین می‌کنیم. برای ساختن نمونه، اسم struct رو می‌نویسیم و بعدش آکولادهایی میاریم که جفت‌های _`key: value`_ توشونه؛ keyها اسم fieldها هستن و valueها داده‌ای که می‌خوایم توی اون fieldها ذخیره کنیم. لازم نیست fieldها رو به همون ترتیبی بنویسیم که توی struct اعلان کردیم. به عبارت دیگه، تعریف struct مثل یه قالب کلی برای نوعه و نمونه‌ها اون قالب رو با دادهٔ مشخص پر می‌کنن تا مقدارهایی از اون نوع بسازن. مثلاً می‌تونیم یه کاربر مشخص رو مثل لیست 5-2 اعلان کنیم.
 
-<Listing number="5-2" file-name="src/main.rs" caption="ایجاد نمونهٔ struct `User`">
+<Listing number="5-2" file-name="src/main.rs" caption="ساختن یه نمونه از struct `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-02/src/main.rs:here}}
@@ -23,9 +23,9 @@ Structها شبیه tupleها هستند، که در بخش [«نوع Tuple»][t
 
 </Listing>
 
-برای گرفتن مقدار خاصی از struct، از dot notation استفاده می‌کنیم. برای مثال، برای دسترسی به آدرس ایمیل این کاربر، `user1.email` استفاده می‌کنیم. اگر نمونه mutable باشد، می‌توانیم مقداری را با استفاده dot notation و انتساب به field خاص تغییر دهیم. list 5-3 نشان می‌دهد چگونه مقدار در field `email` نمونهٔ mutable `User` را تغییر دهیم.
+برای گرفتن یه مقدار مشخص از struct، از نقطه استفاده می‌کنیم. مثلاً برای دسترسی به آدرس ایمیل این کاربر می‌نویسیم `user1.email`. اگه نمونه mutable باشه، می‌تونیم با همین نقطه و مقدار دادن به یه field مشخص، مقدارش رو عوض کنیم. لیست 5-3 نشون می‌ده چطور مقدار field `email` رو توی یه نمونهٔ mutable از `User` تغییر بدیم.
 
-<Listing number="5-3" file-name="src/main.rs" caption="تغییر مقدار در field `email` نمونهٔ `User`">
+<Listing number="5-3" file-name="src/main.rs" caption="تغییر مقدار field `email` توی یه نمونهٔ `User`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-03/src/main.rs:here}}
@@ -33,11 +33,11 @@ Structها شبیه tupleها هستند، که در بخش [«نوع Tuple»][t
 
 </Listing>
 
-توجه کنید که کل نمونه باید mutable باشد؛ راست به ما اجازه نمی‌دهد تنها fieldهای خاصی را mutable علامت‌گذاری کنیم. مانند هر عبارتی، می‌توانیم نمونهٔ جدید struct را به‌عنوان آخرین عبارت در بدنهٔ تابع بسازیم تا آن نمونهٔ جدید را به‌طور ضمنی برگردانیم.
+دقت کنید که کل نمونه باید mutable باشه؛ راست اجازه نمی‌ده فقط بعضی از fieldها رو mutable کنیم. مثل هر عبارت دیگه‌ای، می‌تونیم نمونهٔ جدید struct رو به‌عنوان آخرین عبارت بدنهٔ تابع بسازیم تا به‌طور ضمنی برگردونده بشه.
 
-list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `User` را با email و username داده‌شده برمی‌گرداند. field `active` مقدار `true` و `sign_in_count` مقدار `1` می‌گیرد.
+لیست 5-4 یه تابع `build_user` رو نشون می‌ده که با email و username داده‌شده یه نمونهٔ `User` برمی‌گردونه. field `active` مقدار `true` می‌گیره و `sign_in_count` مقدار `1`.
 
-<Listing number="5-4" file-name="src/main.rs" caption="تابع `build_user` که email و username می‌گیرد و نمونهٔ `User` برمی‌گرداند">
+<Listing number="5-4" file-name="src/main.rs" caption="تابع `build_user` که یه email و username می‌گیره و یه نمونهٔ `User` برمی‌گردونه">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-04/src/main.rs:here}}
@@ -45,18 +45,18 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-منطقی است که پارامترهای تابع را با همان نام fieldهای struct نام‌گذاری کنیم، اما تکرار نام fieldها و متغیرهای `email` و `username` کمی tedious است. اگر struct fieldهای بیشتری داشت، تکرار هر نام حتی آزاردهنده‌تر می‌شد. خوشبختانه، shorthand راحتی وجود دارد!
+منطقیه که اسم پارامترهای تابع رو مثل اسم fieldهای struct بذاریم، ولی اینکه مجبور باشیم اسم fieldها و متغیرهای `email` و `username` رو تکرار کنیم یه کم خسته‌کننده‌ست. اگه struct تعداد field بیشتری داشت، تکرار هر اسم از این هم اعصاب‌خردکن‌تر می‌شد. خوشبختانه یه راه کوتاه و راحت هست!
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-the-field-init-shorthand-when-variables-and-fields-have-the-same-name"></a>
 
 <span id="using-the-field-init-shorthand"></span>
-### استفاده Field Init Shorthand
+### استفاده از Field Init Shorthand
 
-از آنجا که نام‌های پارامتر و نام‌های field struct دقیقاً در list 5-4 یکسان هستند، می‌توانیم از syntax _field init shorthand_ برای بازنویسی `build_user` استفاده کنیم تا دقیقاً همان رفتار را داشته باشد اما بدون تکرار `username` و `email`، همان‌طور که در list 5-5 نشان داده شده.
+چون توی لیست 5-4 اسم پارامترها و اسم fieldهای struct دقیقاً یکیه، می‌تونیم با سینتکس _field init shorthand_ تابع `build_user` رو طوری بازنویسی کنیم که دقیقاً همون رفتار رو داشته باشه ولی تکرار `username` و `email` رو نداشته باشه، همون‌طور که توی لیست 5-5 می‌بینید.
 
-<Listing number="5-5" file-name="src/main.rs" caption="تابع `build_user` که field init shorthand استفاده می‌کند زیرا پارامترهای `username` و `email` همان نام fieldهای struct را دارند">
+<Listing number="5-5" file-name="src/main.rs" caption="تابع `build_user` که از field init shorthand استفاده می‌کنه، چون پارامترهای `username` و `email` هم‌اسم fieldهای struct هستن">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-05/src/main.rs:here}}
@@ -64,20 +64,20 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-در اینجا ما نمونهٔ جدیدی از struct `User` ایجاد می‌کنیم که fieldی به نام `email` دارد. می‌خواهیم مقدار field `email` را برابر مقدار پارامتر `email` تابع `build_user` قرار دهیم. از آنجا که field `email` و پارامتر `email` نام یکسان دارند، تنها نیاز داریم `email` بنویسیم به جای `email: email`.
+اینجا داریم یه نمونهٔ جدید از struct `User` می‌سازیم که یه field به اسم `email` داره. می‌خوایم مقدار field `email` رو برابر مقدار پارامتر `email` از تابع `build_user` بذاریم. چون field `email` و پارامتر `email` هم‌اسمن، کافیه به‌جای `email: email` فقط بنویسیم `email`.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="creating-instances-from-other-instances-with-struct-update-syntax"></a>
 
 <span id="creating-instances-with-struct-update-syntax"></span>
-### ایجاد نمونه‌ها با Struct Update Syntax
+### ساختن نمونه‌ها با Struct Update Syntax
 
-اغلب مفید است که نمونهٔ جدیدی از struct بسازیم که بیشتر مقادیر را از نمونهٔ دیگری از همان نوع شامل شود، اما برخی را تغییر دهد. می‌توانید این کار را با struct update syntax انجام دهید.
+خیلی وقت‌ها لازم می‌شه یه نمونهٔ جدید از یه struct بسازیم که بیشتر مقدارهاش از یه نمونهٔ دیگه از همون نوع بیاد، ولی بعضی‌هاشون عوض بشه. این کار رو می‌تونید با struct update syntax انجام بدید.
 
-اول، در list 5-6 نشان می‌دهیم چگونه نمونهٔ جدید `User` را در `user2` به روش عادی، بدون update syntax، ایجاد کنیم. مقدار جدیدی برای `email` تنظیم می‌کنیم اما در غیر این صورت از همان مقادیر `user1` که در list 5-2 ایجاد کردیم استفاده می‌کنیم.
+اول توی لیست 5-6 نشون می‌دیم چطور یه نمونهٔ جدید `User` رو توی `user2` به روش معمولی و بدون update syntax بسازیم. برای `email` یه مقدار جدید می‌ذاریم ولی بقیه رو از همون مقدارهای `user1` برمی‌داریم که توی لیست 5-2 ساختیم.
 
-<Listing number="5-6" file-name="src/main.rs" caption="ایجاد نمونهٔ جدید `User` با استفاده تمام مقادیر به جز یکی از `user1`">
+<Listing number="5-6" file-name="src/main.rs" caption="ساختن یه نمونهٔ جدید `User` با همهٔ مقدارهای `user1` به‌جز یکی">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-06/src/main.rs:here}}
@@ -85,9 +85,9 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-با استفاده struct update syntax، می‌توانیم همان اثر را با کد کمتر به دست آوریم، همان‌طور که در list 5-7 نشان داده شده. syntax `..` مشخص می‌کند که fieldهای باقی‌مانده که به‌طور صریح تنظیم نشده‌اند باید همان مقدار fieldهای نمونهٔ داده‌شده را داشته باشند.
+با struct update syntax می‌تونیم با کد کمتری به همون نتیجه برسیم، همون‌طور که توی لیست 5-7 می‌بینید. سینتکس `..` مشخص می‌کنه fieldهای باقی‌مونده که صریح مقداردهی نشدن، باید همون مقدار fieldهای نمونهٔ داده‌شده رو داشته باشن.
 
-<Listing number="5-7" file-name="src/main.rs" caption="استفاده struct update syntax برای تنظیم مقدار جدید `email` برای نمونهٔ `User` اما استفاده بقیهٔ مقادیر از `user1`">
+<Listing number="5-7" file-name="src/main.rs" caption="استفاده از struct update syntax برای دادن مقدار جدید `email` به یه نمونهٔ `User` و برداشتن بقیهٔ مقدارها از `user1`">
 
 ```rust
 {{#rustdoc_include ../listings/ch05-using-structs-to-structure-related-data/listing-05-07/src/main.rs:here}}
@@ -95,20 +95,20 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-کد list 5-7 همچنین نمونه‌ای در `user2` ایجاد می‌کند که مقدار متفاوتی برای `email` دارد اما مقادیر یکسانی برای fieldهای `username`، `active` و `sign_in_count` از `user1`. `..user1` باید آخر بیاید تا مشخص کند هر field باقی‌مانده باید مقدار خود را از field مربوطه در `user1` بگیرد، اما می‌توانیم مقادیری را برای هر تعداد field که می‌خواهیم در هر ترتیبی مشخص کنیم، صرف‌نظر از ترتیب fieldها در تعریف struct.
+کد لیست 5-7 هم یه نمونه توی `user2` می‌سازه که مقدار `email` متفاوتی داره ولی مقدار fieldهای `username`، `active` و `sign_in_count` رو از `user1` گرفته. `..user1` باید آخر بیاد تا مشخص کنه هر field باقی‌مونده باید مقدارش رو از field متناظرش توی `user1` بگیره، ولی می‌تونیم برای هر تعداد field که بخوایم و به هر ترتیبی مقدار مشخص کنیم، فرقی هم نمی‌کنه ترتیب fieldها توی تعریف struct چی باشه.
 
-توجه کنید که struct update syntax از `=` مانند assignment استفاده می‌کند؛ این به این دلیل است که داده را move می‌کند، همان‌طور که در بخش [«متغیرها و داده که با Move تعامل می‌کنند»][move]<!-- ignore --> دیدیم. در این مثال، پس از ایجاد `user2` دیگر نمی‌توانیم از `user1` استفاده کنیم زیرا `String` در field `username` `user1` به `user2` move شد. اگر `user2` مقادیر `String` جدیدی برای هر دو `email` و `username` می‌دادیم و بنابراین تنها مقادیر `active` و `sign_in_count` را از `user1` استفاده می‌کردیم، آنگاه `user1` پس از ایجاد `user2` همچنان معتبر می‌بود. هر دو `active` و `sign_in_count` انواعی هستند که trait `Copy` را پیاده‌سازی می‌کنند، بنابراین رفتاری که در بخش [«دادهٔ فقط Stack: Copy»][copy]<!-- ignore --> بحث کردیم اعمال می‌شود. ما همچنین می‌توانیم هنوز در این مثال از `user1.email` استفاده کنیم، زیرا مقدار آن از `user1` move نشد.
+دقت کنید که struct update syntax مثل انتساب از `=` استفاده می‌کنه؛ چون داده رو move می‌کنه، درست مثل چیزی که توی بخش [«تعامل متغیرها و داده با Move»][move]<!-- ignore --> دیدیم. توی این مثال بعد از ساختن `user2` دیگه نمی‌تونیم از `user1` استفاده کنیم، چون `String` توی field `username` از `user1` به `user2` move شده. اگه به `user2` برای هر دوی `email` و `username` مقدار `String` جدید می‌دادیم و فقط از مقدارهای `active` و `sign_in_count` نمونهٔ `user1` استفاده می‌کردیم، اون‌وقت `user1` بعد از ساختن `user2` هم معتبر می‌موند. هم `active` و هم `sign_in_count` نوع‌هایی دارن که trait `Copy` رو پیاده‌سازی می‌کنن، پس همون رفتاری که توی بخش [«دادهٔ فقط روی Stack: Copy»][copy]<!-- ignore --> گفتیم اینجا هم صدق می‌کنه. توی این مثال هنوز می‌تونیم از `user1.email` هم استفاده کنیم، چون مقدارش از `user1` move نشده.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="using-tuple-structs-without-named-fields-to-create-different-types"></a>
 
 <span id="creating-different-types-with-tuple-structs"></span>
-### ایجاد انواع مختلف با Tuple Structها
+### ساختن نوع‌های مختلف با Tuple Structها
 
-راست همچنین structهایی را پشتیبانی می‌کند که شبیه tupleها به نظر می‌رسند، به نام _tuple struct_ها. tuple structها معنای اضافی‌ای که نام struct فراهم می‌کند را دارند اما نام‌هایی مرتبط با fieldهای خود ندارند؛ در عوض، فقط انواع fieldها را دارند. tuple structها مفید هستند وقتی می‌خواهید کل tuple را نام‌گذاری کنید و tuple را نوعی متفاوت از tupleهای دیگر بسازید و وقتی نام‌گذاری هر field مانند struct عادی verbose یا redundant خواهد بود.
+راست از structهایی که شبیه tuple هستن هم پشتیبانی می‌کنه که بهشون می‌گن _tuple struct_. tuple structها اون معنای اضافه‌ای رو که اسم struct میاره دارن، ولی fieldهاشون اسم ندارن و فقط نوع دارن. tuple structها وقتی به درد می‌خورن که بخواید برای کل tuple یه اسم بذارید و اون رو به نوعی متفاوت از tupleهای دیگه تبدیل کنید، و وقتی که اسم گذاشتن روی تک‌تک fieldها مثل یه struct معمولی، زیاده‌گویی یا اضافی باشه.
 
-برای تعریف tuple struct، با کلیدواژهٔ `struct` و نام struct شروع می‌کنید و به دنبال آن انواع در tuple. برای مثال، در اینجا دو tuple struct به نام `Color` و `Point` را تعریف و استفاده می‌کنیم:
+برای تعریف یه tuple struct، با کلیدواژهٔ `struct` و اسم struct شروع کنید و بعدش نوع‌های توی tuple رو بنویسید. مثلاً اینجا دو تا tuple struct به اسم `Color` و `Point` تعریف می‌کنیم و ازشون استفاده می‌کنیم:
 
 <Listing file-name="src/main.rs">
 
@@ -118,7 +118,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-توجه کنید مقادیر `black` و `origin` انواع متفاوتی هستند زیرا نمونه‌هایی از tuple structهای متفاوت‌اند. هر struct که تعریف می‌کنید نوع خودش است، حتی اگر fieldها در struct انواع یکسانی داشته باشند. برای مثال، تابعی که پارامتری از نوع `Color` می‌گیرد نمی‌تواند `Point` را به‌عنوان آرگومان بگیرد، حتی با اینکه هر دو نوع از سه مقدار `i32` تشکیل شده‌اند. در غیر این صورت، نمونه‌های tuple struct شبیه tupleها هستند در اینکه می‌توانید آن‌ها را به بخش‌های فردیشان destructure کنید و می‌توانید از `.` به دنبال index برای دسترسی به مقدار فردی استفاده کنید. برخلاف tupleها، tuple structها نیاز دارند نام نوع struct را هنگام destructure کردن آن‌ها بیان کنید. برای مثال، می‌نوشتیم `let Point(x, y, z) = origin;` تا مقادیر در نقطهٔ `origin` را به متغیرهایی به نام `x`، `y` و `z` destructure کنیم.
+دقت کنید که مقدارهای `black` و `origin` نوع‌های متفاوتی دارن، چون نمونه‌هایی از tuple structهای متفاوتن. هر struct که تعریف می‌کنید نوع خودشه، حتی اگه نوع fieldهای توی structها یکی باشه. مثلاً تابعی که پارامتری از نوع `Color` می‌گیره نمی‌تونه یه `Point` رو به‌عنوان آرگومان بگیره، با اینکه هر دو نوع از سه تا مقدار `i32` تشکیل شدن. جدا از این، نمونه‌های tuple struct شبیه tuple هستن: می‌تونید اون‌ها رو به تیکه‌های جداشون destructure کنید و با یه `.` و بعدش index، به هر مقدار دسترسی پیدا کنید. برخلاف tupleها، موقع destructure کردن tuple structها باید اسم نوع struct رو هم بنویسید. مثلاً می‌نویسیم `let Point(x, y, z) = origin;` تا مقدارهای نقطهٔ `origin` رو به متغیرهای `x`، `y` و `z` destructure کنیم.
 
 <!-- Old headings. Do not remove or links may break. -->
 
@@ -127,7 +127,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 <span id="defining-unit-like-structs"></span>
 ### تعریف Unit-Like Structها
 
-همچنین می‌توانید structهایی تعریف کنید که هیچ fieldی ندارند! این‌ها _unit-like struct_ها نامیده می‌شوند زیرا شبیه `()`، نوع unit که در بخش [«نوع Tuple»][tuples]<!-- ignore --> ذکر کردیم، رفتار می‌کنند. unit-like structها می‌توانند مفید باشند وقتی نیاز دارید traitی را روی نوعی پیاده‌سازی کنید اما هیچ داده‌ای ندارید که بخواهید در خود نوع ذخیره کنید. ما در فصل ۱۰ traitها را بررسی خواهیم کرد. در اینجا مثالی از اعلان و نمونه‌سازی unit struct به نام `AlwaysEqual`:
+می‌تونید structهایی هم تعریف کنید که هیچ fieldی ندارن! به این‌ها می‌گن _unit-like struct_، چون رفتارشون شبیه `()` هست، همون نوع unit که توی بخش [«نوع Tuple»][tuples]<!-- ignore --> گفتیم. unit-like structها وقتی به درد می‌خورن که لازمه یه trait رو روی یه نوع پیاده‌سازی کنید ولی داده‌ای ندارید که بخواید توی خود اون نوع ذخیره کنید. traitها رو توی فصل ۱۰ بررسی می‌کنیم. این یه مثال از اعلان و نمونه‌سازی یه unit struct به اسم `AlwaysEqual` هست:
 
 <Listing file-name="src/main.rs">
 
@@ -137,14 +137,14 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 
 </Listing>
 
-برای تعریف `AlwaysEqual`، از کلیدواژهٔ `struct`، نام مورد نظر و سپس semicolon استفاده می‌کنیم. نیازی به آکولاد یا پرانتز نیست! سپس می‌توانیم نمونهٔ `AlwaysEqual` را در متغیر `subject` به شیوهٔ مشابه بگیریم: با استفاده نامی که تعریف کردیم، بدون آکولاد یا پرانتز. تصور کنید بعداً رفتاری برای این نوع پیاده‌سازی خواهیم کرد که هر نمونهٔ `AlwaysEqual` همیشه با هر نمونهٔ هر نوع دیگری برابر است، شاید برای داشتن نتیجهٔ شناخته‌شده برای اهداف تست. ما به هیچ داده‌ای برای پیاده‌سازی آن رفتار نیاز نداریم! در فصل ۱۰ خواهید دید چگونه traitها را تعریف و روی هر نوع، از جمله unit-like structها، پیاده‌سازی کنید.
+برای تعریف `AlwaysEqual`، کلیدواژهٔ `struct` رو می‌نویسیم، بعد اسمی که می‌خوایم و بعد یه نقطه‌ویرگول. نه آکولاد لازمه نه پرانتز! بعد می‌تونیم به شکل مشابهی یه نمونه از `AlwaysEqual` رو توی متغیر `subject` بگیریم: با همون اسمی که تعریف کردیم، بدون آکولاد و پرانتز. فرض کنید بعداً می‌خوایم رفتاری برای این نوع پیاده‌سازی کنیم که هر نمونهٔ `AlwaysEqual` همیشه با هر نمونه از هر نوع دیگه‌ای برابر باشه، شاید برای اینکه موقع تست یه نتیجهٔ مشخص داشته باشیم. برای پیاده‌سازی این رفتار به هیچ داده‌ای نیاز نداریم! توی فصل ۱۰ می‌بینید چطور trait تعریف کنید و روی هر نوعی، از جمله unit-like structها، پیاده‌سازیش کنید.
 
 <span id="ownership-of-struct-data"></span>
 > ### مالکیت دادهٔ Struct
 >
-> در تعریف struct `User` در list 5-1، ما از نوع owned `String` استفاده کردیم به جای نوع `&str` string slice. این انتخاب عمدی است زیرا می‌خواهیم هر نمونهٔ این struct تمام دادهٔ خود را مالک باشد و آن داده تا وقتی کل struct معتبر است معتبر بماند.
+> توی تعریف struct `User` توی لیست 5-1، به‌جای نوع string slice یعنی `&str`، از نوع مالک‌دار `String` استفاده کردیم. این یه انتخاب آگاهانه‌ست، چون می‌خوایم هر نمونه از این struct مالک همهٔ داده‌هاش باشه و اون داده‌ها تا وقتی کل struct معتبره، معتبر بمونن.
 >
-> همچنین ممکن است structها reference به داده‌ای که توسط چیز دیگری مالک است ذخیره کنند، اما برای این کار نیاز به استفاده _lifetimeها_ است، ویژگی راست که در فصل ۱۰ بررسی خواهیم کرد. lifetimeها تضمین می‌کنند که دادهٔ مرجع‌داده‌شده توسط struct تا وقتی struct معتبر است معتبر بماند. فرض کنید تلاش می‌کنید reference را در struct بدون مشخص کردن lifetimeها ذخیره کنید، مانند زیر در *src/main.rs*؛ این کار نمی‌کند:
+> structها می‌تونن reference به داده‌ای که مال یه چیز دیگه‌ست هم ذخیره کنن، ولی برای این کار باید از _lifetimeها_ استفاده کرد؛ یه قابلیت راست که توی فصل ۱۰ درباره‌ش حرف می‌زنیم. lifetimeها تضمین می‌کنن داده‌ای که struct بهش reference داره تا وقتی struct معتبره، معتبر بمونه. فرض کنید سعی کنید بدون مشخص کردن lifetime یه reference توی struct ذخیره کنید، مثل این کد توی *src/main.rs*؛ کار نمی‌کنه:
 >
 > <Listing file-name="src/main.rs">
 >
@@ -170,7 +170,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 >
 > </Listing>
 >
-> کامپایلر شکایت می‌کند که به lifetime specifier نیاز دارد:
+> کامپایلر گله می‌کنه که به lifetime specifier نیاز داره:
 >
 > ```console
 > $ cargo run
@@ -206,7 +206,7 @@ list 5-4 تابع `build_user` را نشان می‌دهد که نمونهٔ `Us
 > error: could not compile `structs` (bin "structs") due to 2 previous errors
 > ```
 >
-> در فصل ۱۰، بررسی خواهیم کرد چگونه این خطاها را رفع کنید تا بتوانید referenceها را در structها ذخیره کنید، اما فعلاً، ما خطاهایی مانند این را با استفاده انواع owned مانند `String` به جای referenceهایی مانند `&str` رفع می‌کنیم.
+> توی فصل ۱۰ می‌گیم چطور این خطاها رو درست کنید تا بتونید referenceها رو توی structها ذخیره کنید، ولی فعلاً این‌جور خطاها رو با استفاده از نوع‌های مالک‌دار مثل `String` به‌جای referenceهایی مثل `&str` برطرف می‌کنیم.
 
 <!-- manual-regeneration
 for the error above

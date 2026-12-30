@@ -1,7 +1,7 @@
 <span id="appendix-f-translations-of-the-book"></span>
 ## پیوست F: ترجمه‌های کتاب
 
-برای منابع به زبان‌های دیگر. بیشتر آن‌ها هنوز در حال انجام هستند؛ برای کمک یا اطلاع دادن دربارهٔ یک ترجمهٔ جدید، [برچسب Translations][label] را ببینید.
+برای منابع به زبان‌های غیر از انگلیسی. بیشترشون هنوز در حال انجامن؛ برای کمک کردن یا خبر دادن دربارهٔ یه ترجمهٔ جدید، [برچسب Translations][label] رو ببینید!
 
 [label]: https://github.com/rust-lang/book/issues?q=is%3Aopen+is%3Aissue+label%3ATranslations
 

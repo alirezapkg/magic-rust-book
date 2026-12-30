@@ -1,19 +1,19 @@
 <span id="cargo-workspaces"></span>
 ## فضاهای کاری Cargo
 
-در فصل ۱۲، بسته‌ای ساختیم که شامل یک کریت باینری و یک کریت کتابخانه‌ای بود. با توسعهٔ پروژهٔ شما، ممکن است متوجه شوید کریت کتابخانه‌ای همچنان بزرگ‌تر می‌شود و بخواهید بستهٔ خود را بیشتر به چند کریت کتابخانه‌ای تقسیم کنید. Cargo قابلیتی به نام _workspace_ (فضای کاری) ارائه می‌دهد که می‌تواند مدیریت چندین بستهٔ مرتبط را که هم‌زمان توسعه می‌یابند تسهیل کند.
+توی فصل ۱۲ بسته‌ای ساختیم که یه binary crate و یه library crate داشت. با رشد پروژه‌تون، ممکنه ببینید library crate همین‌طور داره بزرگ‌تر می‌شه و بخواید بسته‌تون رو به چندتا library crate دیگه تقسیم کنید. Cargo یه قابلیت به اسم _workspace_ (فضای کاری) داره که می‌تونه توی مدیریت چندتا بستهٔ مرتبط که کنار هم توسعه داده می‌شن کمک کنه.
 
 <span id="creating-a-workspace"></span>
-### ساختن یک فضای کاری
+### ساختن یه فضای کاری
 
-یک _workspace_ (فضای کاری) مجموعه‌ای از بسته‌هاست که _Cargo.lock_ و دایرکتوری خروجی را به اشتراک می‌گذارند. بیایید پروژه‌ای با استفاده از یک فضای کاری بسازیم—کدی ساده استفاده می‌کنیم تا بتوانیم روی ساختار فضای کاری تمرکز کنیم. ساختاردهی یک فضای کاری روش‌های گوناگونی دارد، بنابراین فقط یکی از روش‌های رایج را نشان می‌دهیم. فضای کاری ما شامل یک باینری و دو کتابخانه خواهد بود. باینری، که قابلیت اصلی را فراهم می‌کند، به دو کتابخانه وابسته خواهد بود. یک کتابخانه تابع `add_one` و دیگری تابع `add_two` را فراهم می‌کند. این سه کریت بخشی از یک فضای کاری واحد خواهند بود. با ایجاد دایرکتوری جدیدی برای فضای کاری شروع می‌کنیم:
+یه _workspace_ (فضای کاری) مجموعه‌ای از بسته‌هاست که یه _Cargo.lock_ و یه پوشهٔ خروجی مشترک دارن. بیاید با یه فضای کاری یه پروژه بسازیم؛ از کد خیلی ساده استفاده می‌کنیم تا بتونیم روی ساختار فضای کاری تمرکز کنیم. راه‌های مختلفی برای ساختار دادن به یه فضای کاری هست، پس فقط یه راه رایج رو نشون می‌دیم. یه فضای کاری می‌سازیم که یه binary و دو تا کتابخونه داره. binary که قابلیت اصلی رو فراهم می‌کنه، به دو تا کتابخونه وابسته‌ست. یه کتابخونه تابع `add_one` رو فراهم می‌کنه و اون یکی تابع `add_two` رو. این سه تا crate بخشی از یه فضای کاری هستن. از ساختن یه پوشهٔ جدید برای فضای کاری شروع می‌کنیم:
 
 ```console
 $ mkdir add
 $ cd add
 ```
 
-سپس، در دایرکتوری _add_، فایل _Cargo.toml_ را ایجاد می‌کنیم که کل فضای کاری را پیکربندی می‌کند. این فایل بخش `[package]` نخواهد داشت. در عوض، با بخش `[workspace]` آغاز می‌شود که به ما اجازه می‌دهد اعضا را به فضای کاری اضافه کنیم. همچنین تأکید می‌کنیم از جدیدترین و بهترین الگوریتم resolver Cargo در فضای کاری خود استفاده کنیم با تنظیم مقدار `resolver` به `"3"`:
+بعد توی پوشهٔ _add_، فایل _Cargo.toml_ رو می‌سازیم که کل فضای کاری رو پیکربندی می‌کنه. این فایل بخش `[package]` نداره. به‌جاش با یه بخش `[workspace]` شروع می‌شه که بهمون اجازه می‌ده به فضای کاری عضو اضافه کنیم. با گذاشتن مقدار `resolver` روی `"3"` هم مشخصاً می‌گیم که توی فضای کاریمون از جدیدترین و بهترین نسخهٔ الگوریتم resolver Cargo استفاده بشه:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -21,7 +21,7 @@ $ cd add
 {{#include ../listings/ch14-more-about-cargo/no-listing-01-workspace/add/Cargo.toml}}
 ```
 
-سپس، کریت باینری `adder` را با اجرای `cargo new` در داخل دایرکتوری _add_ ایجاد می‌کنیم:
+بعد با اجرای `cargo new` داخل پوشهٔ _add_، binary crate `adder` رو می‌سازیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-01-adder-crate/add
@@ -37,13 +37,13 @@ $ cargo new adder
       Adding `adder` as member of workspace at `file:///projects/add`
 ```
 
-اجرای `cargo new` داخل یک فضای کاری، بستهٔ تازه ایجادشده را به‌طور خودکار به کلید `members` در تعریف `[workspace]` در فایل _Cargo.toml_ فضای کاری اضافه می‌کند، مانند این:
+اجرای `cargo new` داخل یه فضای کاری، بستهٔ تازه‌ساخته‌شده رو هم خودکار به کلید `members` توی تعریف `[workspace]` فایل _Cargo.toml_ فضای کاری اضافه می‌کنه، این‌طوری:
 
 ```toml
 {{#include ../listings/ch14-more-about-cargo/output-only-01-adder-crate/add/Cargo.toml}}
 ```
 
-در این مرحله، می‌توانیم فضای کاری را با اجرای `cargo build` بسازیم. فایل‌های در دایرکتوری _add_ شما باید چنین باشند:
+توی این مرحله می‌تونیم با اجرای `cargo build` فضای کاری رو build کنیم. فایل‌های پوشهٔ _add_ شما باید این شکلی باشه:
 
 ```text
 ├── Cargo.lock
@@ -55,12 +55,12 @@ $ cargo new adder
 └── target
 ```
 
-فضای کاری یک دایرکتوری _target_ در بالاترین سطح دارد که artifactهای کامپایل‌شده در آن قرار می‌گیرند؛ بستهٔ `adder` دایرکتوری _target_ مخصوص خود را ندارد. حتی اگر `cargo build` را از داخل دایرکتوری _adder_ اجرا کنیم، artifactهای کامپایل‌شده همچنان در _add/target_ قرار می‌گیرند نه _add/adder/target_. Cargo دایرکتوری _target_ را در یک فضای کاری به این شکل ساختار می‌دهد زیرا کریت‌های یک فضای کاری قرار است به یکدیگر وابسته باشند. اگر هر کریت دایرکتوری _target_ خود را داشت، هر کریت باید هر یک از دیگر کریت‌های فضای کاری را بازکامپایل می‌کرد تا artifactها را در دایرکتوری _target_ خود قرار دهد. با اشتراک‌گذاری یک دایرکتوری _target_ واحد، کریت‌ها می‌توانند از بازساخت‌های غیرضروری اجتناب کنند.
+فضای کاری یه پوشهٔ _target_ توی بالاترین سطح داره که خروجی‌های کامپایل‌شده توش قرار می‌گیرن؛ بستهٔ `adder` پوشهٔ _target_ خودش رو نداره. حتی اگه `cargo build` رو از داخل پوشهٔ _adder_ اجرا می‌کردیم، باز هم خروجی‌های کامپایل‌شده به‌جای _add/adder/target_ سر از _add/target_ درمی‌آوردن. Cargo پوشهٔ _target_ رو توی یه فضای کاری این‌طوری ساختار می‌ده، چون قراره crateهای یه فضای کاری به هم وابسته باشن. اگه هر crate پوشهٔ _target_ خودش رو داشت، هر crate مجبور بود همهٔ crateهای دیگهٔ فضای کاری رو دوباره کامپایل کنه تا خروجی‌ها رو توی پوشهٔ _target_ خودش بذاره. با داشتن یه پوشهٔ _target_ مشترک، crateها می‌تونن از buildهای دوبارهٔ غیرضروری جلوگیری کنن.
 
 <span id="creating-the-second-package-in-the-workspace"></span>
-### ساختن دومین بسته در فضای کاری
+### ساختن بستهٔ دوم توی فضای کاری
 
-سپس، بیایید یک بستهٔ عضو دیگر در فضای کاری ایجاد کنیم و آن را `add_one` بنامیم. یک کریت کتابخانه‌ای جدید به نام `add_one` تولید کنید:
+بعد بیاید یه بستهٔ عضو دیگه توی فضای کاری بسازیم و اسمش رو `add_one` بذاریم. یه library crate جدید به اسم `add_one` تولید کنید:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-02-add-one/add
@@ -76,7 +76,7 @@ $ cargo new add_one --lib
       Adding `add_one` as member of workspace at `file:///projects/add`
 ```
 
-فایل _Cargo.toml_ بالاترین سطح اکنون مسیر _add_one_ را در فهرست `members` شامل می‌شود:
+حالا فایل _Cargo.toml_ بالاترین سطح، مسیر _add_one_ رو توی لیست `members` داره:
 
 <span class="filename">Filename: Cargo.toml</span>
 
@@ -84,7 +84,7 @@ $ cargo new add_one --lib
 {{#include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/Cargo.toml}}
 ```
 
-دایرکتوری _add_ شما اکنون باید این دایرکتوری‌ها و فایل‌ها را داشته باشد:
+پوشهٔ _add_ شما حالا باید این پوشه‌ها و فایل‌ها رو داشته باشه:
 
 ```text
 ├── Cargo.lock
@@ -100,7 +100,7 @@ $ cargo new add_one --lib
 └── target
 ```
 
-در فایل _add_one/src/lib.rs_، بیایید تابع `add_one` را اضافه کنیم:
+توی فایل _add_one/src/lib.rs_ بیاید یه تابع `add_one` اضافه کنیم:
 
 <span class="filename">Filename: add_one/src/lib.rs</span>
 
@@ -108,7 +108,7 @@ $ cargo new add_one --lib
 {{#rustdoc_include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/add_one/src/lib.rs}}
 ```
 
-اکنون می‌توانیم بستهٔ `adder` همراه باینری خود را به بستهٔ `add_one` که کتابخانهٔ ما را دارد وابسته کنیم. ابتدا باید یک وابستگی مسیری (path dependency) به `add_one` به فایل _adder/Cargo.toml_ اضافه کنیم.
+حالا می‌تونیم بستهٔ `adder` رو که binaryمون توشه، به بستهٔ `add_one` که کتابخونه‌مون توشه وابسته کنیم. اول باید یه وابستگی مسیری (path dependency) به `add_one` توی _adder/Cargo.toml_ اضافه کنیم.
 
 <span class="filename">Filename: adder/Cargo.toml</span>
 
@@ -116,11 +116,11 @@ $ cargo new add_one --lib
 {{#include ../listings/ch14-more-about-cargo/no-listing-02-workspace-with-two-crates/add/adder/Cargo.toml:6:7}}
 ```
 
-Cargo فرض نمی‌کند کریت‌های یک فضای کاری به یکدیگر وابسته‌اند، بنابراین باید روابط وابستگی را به‌صراحت مشخص کنیم.
+Cargo فرض نمی‌کنه که crateهای یه فضای کاری به هم وابسته هستن، پس باید رابطه‌های وابستگی رو صریح مشخص کنیم.
 
-سپس، بیایید از تابع `add_one` (از کریت `add_one`) در کریت `adder` استفاده کنیم. فایل _adder/src/main.rs_ را باز کنید و تابع `main` را تغییر دهید تا تابع `add_one` را فراخوانی کند، همان‌طور که در Listing 14-7 آمده است.
+بعد بیاید از تابع `add_one` (از crate `add_one`) توی crate `adder` استفاده کنیم. فایل _adder/src/main.rs_ رو باز کنید و تابع `main` رو تغییر بدید تا تابع `add_one` رو فراخوانی کنه، مثل لیست 14-7.
 
-<Listing number="14-7" file-name="adder/src/main.rs" caption="استفاده از کریت کتابخانه‌ای `add_one` از کریت `adder`">
+<Listing number="14-7" file-name="adder/src/main.rs" caption="استفاده از library crate `add_one` توی crate `adder`">
 
 ```rust,ignore
 {{#rustdoc_include ../listings/ch14-more-about-cargo/listing-14-07/add/adder/src/main.rs}}
@@ -128,7 +128,7 @@ Cargo فرض نمی‌کند کریت‌های یک فضای کاری به یک�
 
 </Listing>
 
-بیایید فضای کاری را با اجرای `cargo build` در دایرکتوری بالاترین سطح _add_ بسازیم!
+بیاید با اجرای `cargo build` توی بالاترین سطح پوشهٔ _add_، فضای کاری رو build کنیم!
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
@@ -143,7 +143,7 @@ $ cargo build
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.22s
 ```
 
-برای اجرای کریت باینری از دایرکتوری _add_، می‌توانیم با استفاده از آرگومان `-p` و نام بسته همراه `cargo run` مشخص کنیم کدام بسته از فضای کاری را اجرا کنیم:
+برای اجرای binary crate از پوشهٔ _add_، می‌تونیم با آرگومان `-p` و اسم بسته همراه `cargo run` مشخص کنیم کدوم بستهٔ فضای کاری رو می‌خوایم اجرا کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/listing-14-07/add
@@ -158,16 +158,16 @@ $ cargo run -p adder
 Hello, world! 10 plus one is 11!
 ```
 
-این کد در _adder/src/main.rs_ را اجرا می‌کند که به کریت `add_one` وابسته است.
+این کد داخل _adder/src/main.rs_ رو اجرا می‌کنه که به crate `add_one` وابسته‌ست.
 
 <!-- Old headings. Do not remove or links may break. -->
 
 <a id="depending-on-an-external-package-in-a-workspace"></a>
 
 <span id="depending-on-an-external-package"></span>
-### وابستگی به یک بستهٔ خارجی
+### وابسته شدن به یه بستهٔ خارجی
 
-توجه کنید فضای کاری تنها یک فایل _Cargo.lock_ در بالاترین سطح دارد، به جای داشتن یک _Cargo.lock_ در دایرکتوری هر کریت. این تضمین می‌کند همهٔ کریت‌ها از یک نسخه از همهٔ وابستگی‌ها استفاده می‌کنند. اگر بستهٔ `rand` را به فایل‌های _adder/Cargo.toml_ و _add_one/Cargo.toml_ اضافه کنیم، Cargo هر دو را به یک نسخه از `rand` تبدیل می‌کند و آن را در _Cargo.lock_ یکتا ثبت می‌کند. اینکه همهٔ کریت‌های فضای کاری از وابستگی‌های یکسان استفاده کنند یعنی کریت‌ها همیشه با یکدیگر سازگار خواهند بود. بیایید بستهٔ `rand` را به بخش `[dependencies]` در فایل _add_one/Cargo.toml_ اضافه کنیم تا بتوانیم از کریت `rand` در کریت `add_one` استفاده کنیم:
+دقت کنید که فضای کاری به‌جای یه _Cargo.lock_ توی پوشهٔ هر crate، فقط یه فایل _Cargo.lock_ توی بالاترین سطح داره. این تضمین می‌کنه که همهٔ crateها از یه نسخهٔ یکسان از همهٔ وابستگی‌ها استفاده کنن. اگه بستهٔ `rand` رو به فایل‌های _adder/Cargo.toml_ و _add_one/Cargo.toml_ اضافه کنیم، Cargo هر دو رو به یه نسخهٔ `rand` می‌رسونه و توی همون یه _Cargo.lock_ ثبتش می‌کنه. اینکه همهٔ crateهای فضای کاری از وابستگی‌های یکسان استفاده کنن یعنی crateها همیشه با هم سازگارن. بیاید crate `rand` رو به بخش `[dependencies]` فایل _add_one/Cargo.toml_ اضافه کنیم تا بتونیم توی crate `add_one` از `rand` استفاده کنیم:
 
 <!-- When updating the version of `rand` used, also update the version of
 `rand` used in these files so they all match:
@@ -183,7 +183,7 @@ Hello, world! 10 plus one is 11!
 {{#include ../listings/ch14-more-about-cargo/no-listing-03-workspace-with-external-dependency/add/add_one/Cargo.toml:6:7}}
 ```
 
-اکنون می‌توانیم `use rand;` را به فایل _add_one/src/lib.rs_ اضافه کنیم، و ساخت کل فضای کاری با اجرای `cargo build` در دایرکتوری _add_ کریت `rand` را واکشی و کامپایل می‌کند. یک هشدار دریافت خواهیم کرد زیرا به `rand` که به scope آوردیم ارجاعی نمی‌دهیم:
+حالا می‌تونیم `use rand;` رو به فایل _add_one/src/lib.rs_ اضافه کنیم، و build کردن کل فضای کاری با اجرای `cargo build` توی پوشهٔ _add_، crate `rand` رو میاره و کامپایلش می‌کنه. یه هشدار می‌گیریم چون از `rand`ای که به scope آوردیم استفاده نمی‌کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-03-workspace-with-external-dependency/add
@@ -211,7 +211,7 @@ warning: `add_one` (lib) generated 1 warning (run `cargo fix --lib -p add_one` t
     Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.95s
 ```
 
-فایل _Cargo.lock_ بالاترین سطح اکنون اطلاعاتی دربارهٔ وابستگی `add_one` به `rand` دارد. با این حال، حتی اگر `rand` جایی در فضای کاری استفاده شده باشد، نمی‌توانیم در دیگر کریت‌های فضای کاری از آن استفاده کنیم مگر اینکه `rand` را به فایل‌های _Cargo.toml_ آن‌ها نیز اضافه کنیم. برای مثال، اگر `use rand;` را به فایل _adder/src/main.rs_ برای بستهٔ `adder` اضافه کنیم، خطایی دریافت می‌کنیم:
+فایل _Cargo.lock_ بالاترین سطح حالا اطلاعات وابستگی `add_one` به `rand` رو داره. ولی با اینکه `rand` یه جایی توی فضای کاری استفاده شده، نمی‌تونیم توی بقیهٔ crateهای فضای کاری ازش استفاده کنیم، مگر اینکه `rand` رو به فایل‌های _Cargo.toml_ اون‌ها هم اضافه کنیم. مثلاً اگه `use rand;` رو به فایل _adder/src/main.rs_ بستهٔ `adder` اضافه کنیم، خطا می‌گیریم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/output-only-03-use-rand/add
@@ -230,14 +230,14 @@ error[E0432]: unresolved import `rand`
   |     ^^^^ no external crate `rand`
 ```
 
-برای رفع این مشکل، فایل _Cargo.toml_ بستهٔ `adder` را ویرایش کنید و نشان دهید `rand` وابستگی آن نیز هست. ساخت بستهٔ `adder`، `rand` را به فهرست وابستگی‌های `adder` در _Cargo.lock_ اضافه می‌کند، اما هیچ نسخهٔ اضافی از `rand` دانلود نمی‌شود. Cargo تضمین می‌کند هر کریت در هر بستهٔ فضای کاری که از بستهٔ `rand` استفاده می‌کند، همان نسخه را استفاده کند تا زمانی که نسخه‌های سازگاری از `rand` را مشخص کنند، که در فضا صرفه‌جویی می‌کند و تضمین می‌کند کریت‌های فضای کاری با یکدیگر سازگار باشند.
+برای درست کردن این، فایل _Cargo.toml_ بستهٔ `adder` رو ویرایش کنید و مشخص کنید که `rand` وابستگی اون هم هست. build کردن بستهٔ `adder`، `rand` رو به لیست وابستگی‌های `adder` توی _Cargo.lock_ اضافه می‌کنه، ولی هیچ نسخهٔ اضافه‌ای از `rand` دانلود نمی‌شه. Cargo مطمئن می‌شه هر crate توی هر بستهٔ فضای کاری که از بستهٔ `rand` استفاده می‌کنه، تا وقتی نسخه‌های سازگاری از `rand` رو مشخص کرده باشن، از همون نسخه استفاده کنه؛ این هم برامون جا صرفه‌جویی می‌کنه و هم مطمئن می‌شه crateهای فضای کاری با هم سازگارن.
 
-اگر کریت‌های فضای کاری نسخه‌های ناسازگاری از یک وابستگی یکسان را مشخص کنند، Cargo هر یک را تبدیل می‌کند اما همچنان سعی می‌کند کمترین تعداد نسخه‌ها را تبدیل کند.
+اگه crateهای فضای کاری نسخه‌های ناسازگاری از یه وابستگی رو مشخص کنن، Cargo هر کدوم رو جدا انتخاب می‌کنه، ولی همچنان سعی می‌کنه تا جایی که می‌شه تعداد نسخه‌ها کمتر باشه.
 
 <span id="adding-a-test-to-a-workspace"></span>
-### افزودن یک آزمون به یک فضای کاری
+### اضافه کردن تست به یه فضای کاری
 
-برای بهبودی دیگر، بیایید آزمونی برای تابع `add_one::add_one` در داخل کریت `add_one` اضافه کنیم:
+برای یه بهبود دیگه، بیاید یه تست برای تابع `add_one::add_one` داخل crate `add_one` اضافه کنیم:
 
 <span class="filename">Filename: add_one/src/lib.rs</span>
 
@@ -245,7 +245,7 @@ error[E0432]: unresolved import `rand`
 {{#rustdoc_include ../listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add/add_one/src/lib.rs}}
 ```
 
-اکنون `cargo test` را در دایرکتوری بالاترین سطح _add_ اجرا کنید. اجرای `cargo test` در یک فضای کاری با این ساختار، آزمون‌های همهٔ کریت‌های فضای کاری را اجرا می‌کند:
+حالا `cargo test` رو توی بالاترین سطح پوشهٔ _add_ اجرا کنید. اجرای `cargo test` توی یه فضای کاری با این ساختار، تست‌های همهٔ crateهای فضای کاری رو اجرا می‌کنه:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add
@@ -279,9 +279,9 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-اولین بخش خروجی نشان می‌دهد آزمون `it_works` در کریت `add_one` پاس شد. بخش بعدی نشان می‌دهد صفر آزمون در کریت `adder` یافت شد، و سپس آخرین بخش نشان می‌دهد صفر آزمون مستندات در کریت `add_one` یافت شد.
+بخش اول خروجی نشون می‌ده که تست `it_works` توی crate `add_one` پاس شده. بخش بعدی نشون می‌ده که صفر تا تست توی crate `adder` پیدا شده و بعد بخش آخر نشون می‌ده که صفر تا تست مستندسازی توی crate `add_one` پیدا شده.
 
-همچنین می‌توانیم آزمون‌های یک کریت خاص را در یک فضای کاری از دایرکتوری بالاترین سطح با استفاده از فلگ `-p` و مشخص کردن نام کریتی که می‌خواهیم آزمایش کنیم اجرا کنیم:
+می‌تونیم از بالاترین سطح پوشه، تست‌های یه crate مشخص توی یه فضای کاری رو هم با فلگ `-p` و اسم crateای که می‌خوایم تستش کنیم اجرا کنیم:
 
 <!-- manual-regeneration
 cd listings/ch14-more-about-cargo/no-listing-04-workspace-with-tests/add
@@ -306,10 +306,10 @@ running 0 tests
 test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 ```
 
-این خروجی نشان می‌دهد `cargo test` تنها آزمون‌های کریت `add_one` را اجرا کرد و آزمون‌های کریت `adder` را اجرا نکرد.
+این خروجی نشون می‌ده که `cargo test` فقط تست‌های crate `add_one` رو اجرا کرده و تست‌های crate `adder` رو اجرا نکرده.
 
-اگر کریت‌های فضای کاری را در [crates.io](https://crates.io/)<!-- ignore --> منتشر کنید، هر کریت در فضای کاری باید به‌طور جداگانه منتشر شود. مانند `cargo test`، می‌توانیم یک کریت خاص را در فضای کاری خود با استفاده از فلگ `-p` و مشخص کردن نام کریتی که می‌خواهیم منتشر کنیم منتشر کنیم.
+اگه crateهای فضای کاری رو توی [crates.io](https://crates.io/)<!-- ignore --> منتشر می‌کنید، هر crate فضای کاری باید جداگونه منتشر بشه. مثل `cargo test`، می‌تونیم با فلگ `-p` و اسم crateای که می‌خوایم منتشرش کنیم، یه crate مشخص از فضای کاریمون رو منتشر کنیم.
 
-برای تمرین بیشتر، یک کریت `add_two` را به این فضای کاری به شکلی مشابه کریت `add_one` اضافه کنید!
+برای تمرین بیشتر، یه crate `add_two` هم مثل crate `add_one` به این فضای کاری اضافه کنید!
 
-با رشد پروژهٔ شما، استفاده از یک فضای کاری را در نظر بگیرید: این امکان را فراهم می‌کند که با مؤلفه‌های کوچک‌تر و قابل‌درک‌تر کار کنید تا یک تودهٔ بزرگ کد. علاوه بر این، نگه‌داشتن کریت‌ها در یک فضای کاری می‌تواند هماهنگی بین کریت‌ها را آسان‌تر کند اگر اغلب هم‌زمان تغییر می‌کنند.
+وقتی پروژه‌تون بزرگ می‌شه، به استفاده از یه فضای کاری فکر کنید: بهتون اجازه می‌ده به‌جای یه تودهٔ بزرگ کد، با تیکه‌های کوچیک‌تر و قابل‌فهم‌تر کار کنید. تازه، نگه داشتن crateها توی یه فضای کاری می‌تونه هماهنگی بین crateها رو راحت‌تر کنه، اگه اغلب همزمان تغییر می‌کنن.
